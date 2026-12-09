@@ -1,0 +1,17 @@
+# Generated live telemetry payload (unique per user's PC — never commit!)
+telemetry_live.js
+*.tmp
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.lnk
+index_old.html
+
+# Local release promo drafts (keep private, don't push to public GitHub)
+PROMO_TELEGRAM_AND_STEAM.md

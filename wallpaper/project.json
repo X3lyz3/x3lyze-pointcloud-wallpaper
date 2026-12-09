@@ -1,0 +1,657 @@
+{
+	"contentrating" : "Everyone",
+	"description" : "X3LYZE Point-Cloud Console 4K (Universal Windows & Linux Edition):\n- Ultra-Detailed High-Contrast Micro-Dot, Stipple-Matrix & Classic ASCII 4K Engine @ 60 FPS\n- Universal Hardware & OS Auto-Detection for ANY PC (Windows 10/11 & Linux; NVIDIA, AMD & Intel GPUs)\n- Interactive On-Screen OVERDRIVE / VISUAL RAGE Slider + Pupil Shatter Cracks, Eyelid Spasms & Screen Tremor under High Load\n- 1-Click Color Presets (Noir Monochrome, Crimson Noir, Ghost Ice, Void Violet, Custom)\n- 4-Plane 3D Mouse Depth Parallax with Dynamic Cast-Shadow Shift & Constellation Web\n- Chiaroscuro Animated Point-Cloud Background: Breathing Radial Eclipse Corona, Dark-Void Flow, Pinpoint Rain & Micro-Dot Mist\n- Double-Click Zen / Focus Mode + Point-Cloud Cover Morph + 36-Band FFT Spectrum with Mirror Reflection",
+	"file" : "index.html",
+	"general" : 
+	{
+		"properties" : 
+		{
+			"accentcolor" : 
+			{
+				"condition" : "colorpreset.value == 'custom'",
+				"index" : 1,
+				"order" : 103,
+				"text" : "Custom Accent Color",
+				"type" : "color",
+				"value" : "0.88 0.09 0.10"
+			},
+			"antiflicker" : 
+			{
+				"index" : 24,
+				"order" : 132,
+				"text" : "Soft Mode (Anti-Flicker)",
+				"type" : "bool",
+				"value" : false
+			},
+			"architecture" : 
+			{
+				"index" : 28,
+				"order" : 136,
+				"text" : "Arch (AUTO = auto-detect)",
+				"type" : "textinput",
+				"value" : "AUTO"
+			},
+			"audioreactive" : 
+			{
+				"index" : 39,
+				"order" : 148,
+				"text" : "Bass Audio Glitch",
+				"type" : "bool",
+				"value" : true
+			},
+			"autoblink" : 
+			{
+				"index" : 20,
+				"order" : 128,
+				"text" : "Auto-Blink",
+				"type" : "bool",
+				"value" : true
+			},
+			"bgstyle" : 
+			{
+				"index" : 41,
+				"order" : 108,
+				"options" : 
+				[
+					{
+						"label" : "Eclipse Corona + Dot Flow + Pinpoint Rain (Full)",
+						"value" : "1"
+					},
+					{
+						"label" : "Chiaroscuro Micro-Dot Flow Only",
+						"value" : "2"
+					},
+					{
+						"label" : "Pinpoint Rain & Stardust Only",
+						"value" : "3"
+					}
+				],
+				"text" : "Background Dot Animation Style",
+				"type" : "combo",
+				"value" : "1"
+			},
+			"bgwaves" : 
+			{
+				"fraction" : true,
+				"index" : 5,
+				"max" : 1.2,
+				"min" : 0,
+				"order" : 107,
+				"precision" : 2,
+				"step" : 0.02,
+				"text" : "Background Dot Intensity (0 = Pure Black)",
+				"type" : "slider",
+				"value" : 0.68
+			},
+			"blinkinterval" : 
+			{
+				"condition" : "autoblink.value == true",
+				"fraction" : true,
+				"index" : 22,
+				"max" : 20,
+				"min" : 2,
+				"order" : 130,
+				"precision" : 1,
+				"step" : 0.5,
+				"text" : "• Blink Interval (sec)",
+				"type" : "slider",
+				"value" : 7.5
+			},
+			"blinkspeed" : 
+			{
+				"condition" : "autoblink.value == true",
+				"fraction" : true,
+				"index" : 21,
+				"max" : 2,
+				"min" : 0.2,
+				"order" : 129,
+				"precision" : 2,
+				"step" : 0.05,
+				"text" : "• Blink Speed",
+				"type" : "slider",
+				"value" : 0.6
+			},
+			"clockmode" : 
+			{
+				"index" : 14,
+				"order" : 122,
+				"options" : 
+				[
+					{
+						"label" : "12H (AM / PM)",
+						"value" : "1"
+					},
+					{
+						"label" : "24H",
+						"value" : "2"
+					},
+					{
+						"label" : "Hidden",
+						"value" : "3"
+					}
+				],
+				"text" : "Clock Format (Center of Hands)",
+				"type" : "combo",
+				"value" : "1"
+			},
+			"colorpreset" : 
+			{
+				"index" : 49,
+				"order" : 102,
+				"options" : 
+				[
+					{
+						"label" : "Custom Colors",
+						"value" : "custom"
+					},
+					{
+						"label" : "Noir Monochrome (B&W)",
+						"value" : "noir"
+					},
+					{
+						"label" : "Crimson Noir",
+						"value" : "crimson"
+					},
+					{
+						"label" : "Ghost Ice",
+						"value" : "ice"
+					},
+					{
+						"label" : "Void Violet",
+						"value" : "violet"
+					}
+				],
+				"text" : "Color Theme Preset",
+				"type" : "combo",
+				"value" : "custom"
+			},
+			"contact" : 
+			{
+				"index" : 29,
+				"order" : 137,
+				"text" : "Contact",
+				"type" : "textinput",
+				"value" : "@x3lyz3"
+			},
+			"covercols" : 
+			{
+				"condition" : "showmedia.value == true && covermode.value != 3",
+				"fraction" : false,
+				"index" : 34,
+				"max" : 140,
+				"min" : 48,
+				"order" : 143,
+				"step" : 4,
+				"text" : "• Halftone Cover Detail (Dots)",
+				"type" : "slider",
+				"value" : 92
+			},
+			"covermode" : 
+			{
+				"condition" : "showmedia.value == true",
+				"index" : 33,
+				"order" : 142,
+				"options" : 
+				[
+					{
+						"label" : "Micro-Dot Art (Noir Accent)",
+						"value" : "2"
+					},
+					{
+						"label" : "Micro-Dot Art (Color)",
+						"value" : "1"
+					},
+					{
+						"label" : "Standard Cover Image",
+						"value" : "3"
+					}
+				],
+				"text" : "• Track Cover Mode",
+				"type" : "combo",
+				"value" : "2"
+			},
+			"crtscanlines" : 
+			{
+				"index" : 45,
+				"order" : 153,
+				"text" : "4K Subtle Scanlines & Atmosphere",
+				"type" : "bool",
+				"value" : true
+			},
+			"cursorglow" : 
+			{
+				"index" : 47,
+				"order" : 152,
+				"text" : "Cursor Micro Spotlight",
+				"type" : "bool",
+				"value" : true
+			},
+			"cursorweb" : 
+			{
+				"index" : 52,
+				"order" : 151,
+				"text" : "Constellation Web Around Cursor",
+				"type" : "bool",
+				"value" : true
+			},
+			"datemode" : 
+			{
+				"index" : 15,
+				"order" : 123,
+				"options" : 
+				[
+					{
+						"label" : "DD-MM-YYYY",
+						"value" : "1"
+					},
+					{
+						"label" : "MM-DD-YYYY",
+						"value" : "2"
+					},
+					{
+						"label" : "YYYY-MM-DD",
+						"value" : "3"
+					},
+					{
+						"label" : "Hidden",
+						"value" : "4"
+					}
+				],
+				"text" : "Date Format",
+				"type" : "combo",
+				"value" : "1"
+			},
+			"dotmist" : 
+			{
+				"index" : 54,
+				"order" : 155,
+				"text" : "Atmospheric Micro-Dot Mist",
+				"type" : "bool",
+				"value" : true
+			},
+			"eyecols" : 
+			{
+				"fraction" : false,
+				"index" : 17,
+				"max" : 240,
+				"min" : 96,
+				"order" : 125,
+				"step" : 4,
+				"text" : "Eye Point-Cloud Detail (Columns)",
+				"type" : "slider",
+				"value" : 196
+			},
+			"eyesize" : 
+			{
+				"fraction" : true,
+				"index" : 18,
+				"max" : 1.35,
+				"min" : 0.65,
+				"order" : 126,
+				"precision" : 2,
+				"step" : 0.02,
+				"text" : "Eye Size",
+				"type" : "slider",
+				"value" : 1
+			},
+			"grp_colors" : 
+			{
+				"index" : 0,
+				"order" : 100,
+				"text" : "🎨 Style, Presets, 4K & Parallax",
+				"type" : "group"
+			},
+			"grp_eye" : 
+			{
+				"index" : 16,
+				"order" : 124,
+				"text" : "👁️ Point-Cloud 3D Eye (Cursor Tracking)",
+				"type" : "group"
+			},
+			"grp_fx" : 
+			{
+				"index" : 38,
+				"order" : 147,
+				"text" : "✨ Interactive & Effects (FX)",
+				"type" : "group"
+			},
+			"grp_id" : 
+			{
+				"index" : 25,
+				"order" : 133,
+				"text" : "👤 PC Identity & Telemetry",
+				"type" : "group"
+			},
+			"grp_media" : 
+			{
+				"index" : 31,
+				"order" : 140,
+				"text" : "🎵 Media Player & Frequency Spectrum (/media & FFT)",
+				"type" : "group"
+			},
+			"grp_title" : 
+			{
+				"index" : 6,
+				"order" : 114,
+				"text" : "🔥 Header, Hands & Clock",
+				"type" : "group"
+			},
+			"handsoverlap" : 
+			{
+				"condition" : "showhands.value == true",
+				"index" : 12,
+				"order" : 120,
+				"text" : "• Lower Hand Overlaps Eye Frame",
+				"type" : "bool",
+				"value" : true
+			},
+			"handspulse" : 
+			{
+				"condition" : "showhands.value == true",
+				"index" : 13,
+				"order" : 121,
+				"text" : "• Hands Pulse & Levitation",
+				"type" : "bool",
+				"value" : true
+			},
+			"hires4k" : 
+			{
+				"index" : 42,
+				"order" : 111,
+				"text" : "4K Native Sharpness (HiDPI)",
+				"type" : "bool",
+				"value" : true
+			},
+			"host" : 
+			{
+				"index" : 26,
+				"order" : 134,
+				"text" : "Host (AUTO = auto-detect)",
+				"type" : "textinput",
+				"value" : "AUTO"
+			},
+			"labelcolor" : 
+			{
+				"condition" : "colorpreset.value == 'custom'",
+				"index" : 2,
+				"order" : 104,
+				"text" : "Custom UI Label Color",
+				"type" : "color",
+				"value" : "0.64 0.14 0.15"
+			},
+			"maintext" : 
+			{
+				"index" : 7,
+				"order" : 115,
+				"text" : "Point-Cloud Title",
+				"type" : "textinput",
+				"value" : "X3LYZE"
+			},
+			"mousesens" : 
+			{
+				"fraction" : true,
+				"index" : 19,
+				"max" : 2,
+				"min" : 0.2,
+				"order" : 127,
+				"precision" : 2,
+				"step" : 0.05,
+				"text" : "Mouse Sensitivity",
+				"type" : "slider",
+				"value" : 1
+			},
+			"mousetrail" : 
+			{
+				"index" : 40,
+				"order" : 150,
+				"text" : "Pinpoint Cursor Trail",
+				"type" : "bool",
+				"value" : true
+			},
+			"os" : 
+			{
+				"index" : 27,
+				"order" : 135,
+				"text" : "OS (AUTO = auto-detect)",
+				"type" : "textinput",
+				"value" : "AUTO"
+			},
+			"panelrunners" : 
+			{
+				"index" : 46,
+				"order" : 154,
+				"text" : "Animated Border Light Runners",
+				"type" : "bool",
+				"value" : true
+			},
+			"parallax" : 
+			{
+				"fraction" : true,
+				"index" : 50,
+				"max" : 1.5,
+				"min" : 0,
+				"order" : 110,
+				"precision" : 2,
+				"step" : 0.05,
+				"text" : "3D Depth Parallax (0 = Off)",
+				"type" : "slider",
+				"value" : 0.75
+			},
+			"renderstyle" : 
+			{
+				"index" : 48,
+				"order" : 101,
+				"options" : 
+				[
+					{
+						"label" : "Fine Micro-Dots (Point-Cloud)",
+						"value" : "1"
+					},
+					{
+						"label" : "Dense Stipple Grain (Halftone)",
+						"value" : "2"
+					},
+					{
+						"label" : "Classic ASCII",
+						"value" : "3"
+					}
+				],
+				"text" : "Visual Render Style",
+				"type" : "combo",
+				"value" : "1"
+			},
+			"schemecolor" : 
+			{
+				"order" : 0,
+				"text" : "ui_browse_properties_scheme_color",
+				"type" : "color",
+				"value" : "0.69 0.03 0.03"
+			},
+			"shadowdepth" : 
+			{
+				"fraction" : true,
+				"index" : 44,
+				"max" : 1.5,
+				"min" : 0,
+				"order" : 109,
+				"precision" : 2,
+				"step" : 0.05,
+				"text" : "Shadows & Volumetric Glow",
+				"type" : "slider",
+				"value" : 1
+			},
+			"showcorners" : 
+			{
+				"index" : 23,
+				"order" : 131,
+				"text" : "Frame Around Eye",
+				"type" : "bool",
+				"value" : true
+			},
+			"showhands" : 
+			{
+				"index" : 11,
+				"order" : 119,
+				"text" : "Show Point-Cloud Hands Around Clock",
+				"type" : "bool",
+				"value" : true
+			},
+			"showmedia" : 
+			{
+				"index" : 32,
+				"order" : 141,
+				"text" : "Show /media Panel",
+				"type" : "bool",
+				"value" : true
+			},
+			"showsideeq" : 
+			{
+				"condition" : "showmedia.value == true",
+				"index" : 35,
+				"order" : 144,
+				"text" : "• Side Equalizer Around Cover",
+				"type" : "bool",
+				"value" : true
+			},
+			"showspectrum" : 
+			{
+				"index" : 36,
+				"order" : 145,
+				"text" : "36-Band Frequency Analyzer (FREQ.SPECTRUM)",
+				"type" : "bool",
+				"value" : true
+			},
+			"showtelemetry" : 
+			{
+				"index" : 30,
+				"order" : 138,
+				"text" : "Live Telemetry Panel (CPU / GPU / RAM / Drives)",
+				"type" : "bool",
+				"value" : true
+			},
+			"showticker" : 
+			{
+				"index" : 37,
+				"order" : 146,
+				"text" : "Bottom Ticker & Status",
+				"type" : "bool",
+				"value" : true
+			},
+			"targetfps" : 
+			{
+				"index" : 43,
+				"order" : 112,
+				"options" : 
+				[
+					{
+						"label" : "60 FPS (Silky Smooth)",
+						"value" : "60"
+					},
+					{
+						"label" : "45 FPS (Balanced)",
+						"value" : "45"
+					},
+					{
+						"label" : "30 FPS (Eco)",
+						"value" : "30"
+					},
+					{
+						"label" : "24 FPS (Classic)",
+						"value" : "24"
+					}
+				],
+				"text" : "Target Frame Rate",
+				"type" : "combo",
+				"value" : "60"
+			},
+			"teststress" : 
+			{
+				"index" : 56,
+				"order" : 157,
+				"text" : "Test High-Load Overdrive Preview",
+				"type" : "bool",
+				"value" : false
+			},
+			"thermalalert" : 
+			{
+				"condition" : "showtelemetry.value == true",
+				"index" : 53,
+				"order" : 139,
+				"text" : "• Thermal & High-Load Alert Mode",
+				"type" : "bool",
+				"value" : true
+			},
+			"titleecho" : 
+			{
+				"index" : 10,
+				"order" : 118,
+				"text" : "Echo Repeat Under Title",
+				"type" : "bool",
+				"value" : false
+			},
+			"titlewaves" : 
+			{
+				"index" : 8,
+				"order" : 116,
+				"text" : "Waves Inside Title",
+				"type" : "bool",
+				"value" : true
+			},
+			"titlewavespeed" : 
+			{
+				"condition" : "titlewaves.value == true",
+				"fraction" : true,
+				"index" : 9,
+				"max" : 2.5,
+				"min" : 0.2,
+				"order" : 117,
+				"precision" : 2,
+				"step" : 0.05,
+				"text" : "• Title Wave Speed",
+				"type" : "slider",
+				"value" : 1
+			},
+			"valuecolor" : 
+			{
+				"condition" : "colorpreset.value == 'custom'",
+				"index" : 3,
+				"order" : 105,
+				"text" : "Custom Text Value Color",
+				"type" : "color",
+				"value" : "0.96 0.86 0.87"
+			},
+			"zenmode" : 
+			{
+				"index" : 55,
+				"order" : 156,
+				"text" : "Zen / Focus Mode (Also Double-Click)",
+				"type" : "bool",
+				"value" : false
+			},
+			"zoom" : 
+			{
+				"fraction" : true,
+				"index" : 4,
+				"max" : 1.25,
+				"min" : 0.7,
+				"order" : 106,
+				"precision" : 2,
+				"step" : 0.02,
+				"text" : "Dashboard Scale",
+				"type" : "slider",
+				"value" : 1
+			}
+		},
+		"supportsaudioprocessing" : true
+	},
+	"preview" : "preview.jpg",
+	"ratingsex" : "none",
+	"ratingviolence" : "none",
+	"supportsaudioprocessing" : true,
+	"tags" : [ "Cyberpunk" ],
+	"title" : "X3LYZE Crimson Point-Cloud Console",
+	"type" : "web",
+	"version" : 2,
+	"workshopid" : "3851158880",
+	"workshopurl" : "steam://url/CommunityFilePage/3851158880"
+}

@@ -1,0 +1,4051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+<title>X3LYZE — Crimson Point-Cloud Console 4K</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000000;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(() => {
+  "use strict";
+
+  const canvas = document.getElementById("c");
+  const ctx = canvas.getContext("2d", { alpha: false });
+
+  const HANDS_DATA_URI = "data:image/png;base64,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";
+
+  const cfg = {
+    colorPreset: "custom", // "custom", "noir", "crimson", "ice", "violet"
+    accent: [0.88, 0.09, 0.10],
+    labelColor: [0.64, 0.14, 0.15],
+    valueColor: [0.96, 0.86, 0.87],
+    zoom: 1.0,
+    renderStyle: "1",   // "1"=Fine Micro-Dots (Point-Cloud), "2"=Dense Stipple Grain, "3"=Classic ASCII
+    bgWaves: 0.68,
+    bgStyle: "1",       // "1"=Eclipse Vortex + Chiaroscuro Flow + Pinpoint Dust, "2"=Chiaroscuro Dot Flow, "3"=Pinpoint Rain & Stardust
+    hires4k: true,
+    targetFps: 60,
+    shadowDepth: 1.0,
+    parallax: 0.75,
+
+    // Title & Hands
+    titleText: "X3LYZE",
+    titleWaves: true,
+    titleWaveSpeed: 1.0,
+    titleEcho: false,
+    showHands: true,
+    handsOverlap: true,
+    handsPulse: true,
+
+    // Identity & Clock ("AUTO" auto-detects OS, Hostname & Arch from live telemetry / system)
+    host: "AUTO",
+    os: "AUTO",
+    arch: "AUTO",
+    contact: "@x3lyz3",
+    clockMode: "1", // "1"=12h, "2"=24h, "3"=hidden
+    dateMode: "1",  // "1"=D-M-Y, "2"=M-D-Y, "3"=Y-M-D, "4"=hidden
+
+    // Crimson Point-Cloud Eye
+    eyeCols: 196,
+    eyeSize: 1.0,
+    mouseSens: 1.0,
+    autoBlink: true,
+    blinkSpeed: 0.60,
+    blinkInterval: 7.5,
+    showCorners: true,
+    antiFlicker: false,
+
+    // Media & Frequency Spectrum
+    showMedia: true,
+    coverMode: "2",
+    coverCols: 92,
+    showSpectrum: true,
+    showSideEq: true,
+    showTicker: true,
+
+    // Hardware Telemetry Panel
+    showTelemetry: true,
+    thermalAlert: true,
+    testStress: false,
+
+    // FX
+    audioReactive: true,
+    mouseTrail: true,
+    cursorWeb: true,
+    crtScanlines: true,
+    panelRunners: true,
+    cursorGlow: true,
+    dotMist: true,
+    zenMode: false,
+  };
+
+  const COLOR_PRESETS = {
+    noir:    { accent: [0.92, 0.93, 0.96], label: [0.56, 0.58, 0.62], value: [0.97, 0.98, 1.00] },
+    crimson: { accent: [0.88, 0.09, 0.10], label: [0.64, 0.14, 0.15], value: [0.96, 0.86, 0.87] },
+    ice:     { accent: [0.40, 0.86, 0.98], label: [0.34, 0.62, 0.76], value: [0.91, 0.97, 1.00] },
+    violet:  { accent: [0.68, 0.24, 0.96], label: [0.52, 0.34, 0.72], value: [0.94, 0.89, 1.00] },
+  };
+
+  function getActiveColors() {
+    const p = COLOR_PRESETS[cfg.colorPreset];
+    if (p) return p;
+    return { accent: cfg.accent, label: cfg.labelColor, value: cfg.valueColor };
+  }
+
+  const FONT_MONO = '"Cascadia Code", "JetBrains Mono", Consolas, "Courier New", monospace';
+  const RAMP_INK  = " .,:;!/|\\~+-=?*#%@MW&8$";
+  const RAMP_SOFT = " .·:-=+*#%@";
+  const RAMP_LEN  = RAMP_INK.length;
+  const BG_RAMP   = " ·.:-~=+*/\\x░▒◈†#%@";
+  const BG_RAMP_LEN = BG_RAMP.length;
+
+  // Palette layout: Shadow (2) + Silver/Gray (16) + Crimson Accent (24) + Silver-Crimson Mix (16)
+  const PAL_SHAD      = 2;
+  const PAL_GRAY      = 16;
+  const PAL_ACC       = 24;
+  const PAL_MIX       = 16;
+  const PAL_BASE_GRAY = PAL_SHAD;
+  const PAL_BASE_ACC  = PAL_SHAD + PAL_GRAY;
+  const PAL_BASE_MIX  = PAL_SHAD + PAL_GRAY + PAL_ACC;
+  const PAL_TOTAL     = PAL_SHAD + PAL_GRAY + PAL_ACC + PAL_MIX;
+
+  // Background Palette: 14 deep crimson + 12 stark noir silver-white + 6 hot rose-white highlights
+  const BG_PAL_CRIM   = 14;
+  const BG_PAL_SILVER = 12;
+  const BG_PAL_HOT    = 6;
+  const BG_PAL_TOTAL  = BG_PAL_CRIM + BG_PAL_SILVER + BG_PAL_HOT;
+
+  const atlasCanvas = document.createElement("canvas");
+  const atlasCtx = atlasCanvas.getContext("2d");
+  let atlasCW = 5, atlasCH = 6;
+
+  const titleAtlas = document.createElement("canvas");
+  const titleAtlasCtx = titleAtlas.getContext("2d");
+  let titleCW = 5, titleCH = 6;
+
+  const bgAtlas = document.createElement("canvas");
+  const bgAtlasCtx = bgAtlas.getContext("2d");
+  let bgGlyphW = 10, bgGlyphH = 10;
+
+  // Offscreen cached layers for zero-lag 4K shadows, frosted glass & volumetric glow
+  const bgBackdropCanvas = document.createElement("canvas");
+  const bgBackdropCtx = bgBackdropCanvas.getContext("2d");
+
+  const panelBackdropCanvas = document.createElement("canvas");
+  const panelBackdropCtx = panelBackdropCanvas.getContext("2d");
+
+  const eyePanelBackdropCanvas = document.createElement("canvas");
+  const eyePanelBackdropCtx = eyePanelBackdropCanvas.getContext("2d");
+
+  const bgWaveCanvas = document.createElement("canvas");
+  const bgWaveCtx = bgWaveCanvas.getContext("2d");
+
+  const glowRedSprite = document.createElement("canvas");
+  const glowHotSprite = document.createElement("canvas");
+  const glowSilverSprite = document.createElement("canvas");
+  const shadowOrbSprite = document.createElement("canvas");
+  let scanlinePattern = null;
+
+  function rgbStr(r, g, b) {
+    return `rgb(${Math.max(0, Math.min(255, (r * 255) | 0))},${Math.max(0, Math.min(255, (g * 255) | 0))},${Math.max(0, Math.min(255, (b * 255) | 0))})`;
+  }
+
+  function rgbaStr(r, g, b, a) {
+    return `rgba(${Math.max(0, Math.min(255, (r * 255) | 0))},${Math.max(0, Math.min(255, (g * 255) | 0))},${Math.max(0, Math.min(255, (b * 255) | 0))},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
+  }
+
+  function normAccent() {
+    const [ar, ag, ab] = getActiveColors().accent;
+    const m = Math.max(0.25, ar, ag, ab);
+    return [Math.max(0.02, ar / m), Math.max(0.02, ag / m), Math.max(0.02, ab / m)];
+  }
+
+  function smoothstep(e0, e1, x) {
+    const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0 + 1e-6)));
+    return t * t * (3 - 2 * t);
+  }
+
+  function hashNoise(x, y, s) {
+    return 0.5 + 0.5 * (
+      Math.sin(x * 2.3 + y * 3.1 + s) * 0.45 +
+      Math.cos(x * 5.7 - y * 4.9 + s * 1.6) * 0.30 +
+      Math.sin(x * 13.1 + y * 11.7 - s * 2.1) * 0.15 +
+      Math.cos(x * 27.3 - y * 23.9 + s * 0.7) * 0.10
+    );
+  }
+
+  // Deterministic 3x3 micro-stipple pattern offsets (Bayer-ordered pinpoint clusters)
+  const STIPPLE_PTS = [
+    [0.50, 0.50],
+    [0.24, 0.24],
+    [0.76, 0.76],
+    [0.76, 0.24],
+    [0.24, 0.76],
+    [0.50, 0.20],
+    [0.50, 0.80],
+    [0.20, 0.50],
+    [0.80, 0.50],
+  ];
+
+  // Precision Micro-Dot / Stipple Cell Drawer for Atlases
+  function drawDotCell(g, ox, oy, cw, ch, normT, mode, radiusScale) {
+    const scale = radiusScale || 1.0;
+    const minD = Math.min(cw, ch);
+    const cx = ox + cw * 0.5;
+    const cy = oy + ch * 0.5;
+
+    if (mode === "2") {
+      // Dense Photographic Micro-Stipple Clusters (high-frequency fine grain pinpoints)
+      const count = Math.max(1, Math.min(9, Math.round(1 + normT * 8.2)));
+      const ptR = Math.max(0.45, minD * (0.10 + normT * 0.08) * scale);
+      for (let k = 0; k < count; k++) {
+        const px = ox + STIPPLE_PTS[k][0] * cw;
+        const py = oy + STIPPLE_PTS[k][1] * ch;
+        g.beginPath();
+        g.arc(px, py, ptR, 0, Math.PI * 2);
+        g.fill();
+      }
+      return;
+    }
+
+    // Mode "1" (Default): Ultra-Crisp Fine Micro-Dot / Point-Cloud Halftone
+    const r = Math.max(0.48, minD * (0.10 + Math.pow(normT, 0.90) * 0.28) * scale);
+    g.beginPath();
+    g.arc(cx, cy, r, 0, Math.PI * 2);
+    g.fill();
+
+    // At upper intensities (only for foreground/full-scale atlases), add separate micro-pinpoints
+    if (scale >= 0.8 && normT > 0.74 && minD >= 5) {
+      const satR = Math.max(0.40, minD * 0.085 * scale);
+      const off = minD * 0.31;
+      const pts = normT > 0.88
+        ? [[cx - off, cy - off], [cx + off, cy + off], [cx + off, cy - off], [cx - off, cy + off]]
+        : [[cx - off, cy - off], [cx + off, cy + off]];
+      for (let k = 0; k < pts.length; k++) {
+        g.beginPath();
+        g.arc(pts[k][0], pts[k][1], satR, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+  }
+
+  function buildFxSprites() {
+    const [cr, cg, cb] = normAccent();
+    const sz = 256;
+    const half = sz * 0.5;
+
+    // 1. Crimson Volumetric Glow Sprite
+    glowRedSprite.width = sz;
+    glowRedSprite.height = sz;
+    const gr = glowRedSprite.getContext("2d");
+    gr.clearRect(0, 0, sz, sz);
+    const g1 = gr.createRadialGradient(half, half, 0, half, half, half);
+    g1.addColorStop(0.00, rgbaStr(cr, cg * 0.80, cb * 0.82, 0.52));
+    g1.addColorStop(0.28, rgbaStr(cr * 0.82, cg * 0.48, cb * 0.52, 0.24));
+    g1.addColorStop(0.62, rgbaStr(cr * 0.58, cg * 0.30, cb * 0.32, 0.07));
+    g1.addColorStop(1.00, "rgba(0,0,0,0)");
+    gr.fillStyle = g1;
+    gr.fillRect(0, 0, sz, sz);
+
+    // 2. Hot Rose-White Pinpoint Glow Sprite
+    glowHotSprite.width = sz;
+    glowHotSprite.height = sz;
+    const gh = glowHotSprite.getContext("2d");
+    gh.clearRect(0, 0, sz, sz);
+    const g2 = gh.createRadialGradient(half, half, 0, half, half, half);
+    g2.addColorStop(0.00, rgbaStr(1.0, 0.84, 0.86, 0.54));
+    g2.addColorStop(0.24, rgbaStr(cr, cg * 0.85, cb * 0.88, 0.28));
+    g2.addColorStop(0.60, rgbaStr(cr * 0.72, cg * 0.36, cb * 0.38, 0.06));
+    g2.addColorStop(1.00, "rgba(0,0,0,0)");
+    gh.fillStyle = g2;
+    gh.fillRect(0, 0, sz, sz);
+
+    // 3. Stark Noir Silver Glow Sprite
+    glowSilverSprite.width = sz;
+    glowSilverSprite.height = sz;
+    const gsv = glowSilverSprite.getContext("2d");
+    gsv.clearRect(0, 0, sz, sz);
+    const g4 = gsv.createRadialGradient(half, half, 0, half, half, half);
+    g4.addColorStop(0.00, "rgba(240, 242, 248, 0.44)");
+    g4.addColorStop(0.32, "rgba(180, 185, 198, 0.16)");
+    g4.addColorStop(0.68, "rgba(100, 105, 118, 0.04)");
+    g4.addColorStop(1.00, "rgba(0,0,0,0)");
+    gsv.fillStyle = g4;
+    gsv.fillRect(0, 0, sz, sz);
+
+    // 4. Deep Obsidian Drop Shadow Orb
+    shadowOrbSprite.width = sz;
+    shadowOrbSprite.height = sz;
+    const gs = shadowOrbSprite.getContext("2d");
+    gs.clearRect(0, 0, sz, sz);
+    const g3 = gs.createRadialGradient(half, half, 0, half, half, half);
+    g3.addColorStop(0.00, "rgba(0,0,0,0.96)");
+    g3.addColorStop(0.48, "rgba(0,0,0,0.72)");
+    g3.addColorStop(0.80, "rgba(0,0,0,0.22)");
+    g3.addColorStop(1.00, "rgba(0,0,0,0)");
+    gs.fillStyle = g3;
+    gs.fillRect(0, 0, sz, sz);
+
+    // 5. Ultra-Subtle 4K Micro-Scanline Texture
+    const slH = Math.max(2, Math.round(3 * S));
+    const slC = document.createElement("canvas");
+    slC.width = 4;
+    slC.height = slH;
+    const slCtx = slC.getContext("2d");
+    slCtx.clearRect(0, 0, 4, slH);
+    slCtx.fillStyle = "rgba(0, 0, 0, 0.14)";
+    slCtx.fillRect(0, slH - 1, 4, 1);
+    scanlinePattern = ctx.createPattern(slC, "repeat");
+  }
+
+  function buildGlyphAtlas(cellW, cellH) {
+    atlasCW = Math.max(3, Math.round(cellW));
+    atlasCH = Math.max(4, Math.round(cellH));
+    atlasCanvas.width = RAMP_LEN * atlasCW;
+    atlasCanvas.height = PAL_TOTAL * atlasCH;
+
+    atlasCtx.clearRect(0, 0, atlasCanvas.width, atlasCanvas.height);
+    const isAscii = cfg.renderStyle === "3";
+    if (isAscii) {
+      const fontPx = Math.max(6, Math.round(atlasCH * 0.96));
+      atlasCtx.font = `${cfg.antiFlicker ? "" : "bold "}${fontPx}px ${FONT_MONO}`;
+      atlasCtx.textBaseline = "middle";
+      atlasCtx.textAlign = "center";
+    }
+
+    const [cr, cg, cb] = normAccent();
+    const dim = cfg.antiFlicker ? 0.86 : 1.0;
+
+    for (let p = 0; p < PAL_TOTAL; p++) {
+      let style;
+      if (p === 0) {
+        style = "rgba(0, 0, 0, 0.92)";
+      } else if (p === 1) {
+        style = rgbaStr(cr * 0.18, cg * 0.06, cb * 0.08, 0.85);
+      } else if (p < PAL_BASE_ACC) {
+        const idx = p - PAL_BASE_GRAY;
+        const k = (0.14 + Math.pow(idx / (PAL_GRAY - 1), 0.92) * 0.86) * dim;
+        style = rgbStr(k * 0.96, k * 0.97, k * 1.0);
+      } else if (p < PAL_BASE_MIX) {
+        const idx = p - PAL_BASE_ACC;
+        const k = (0.12 + (idx / (PAL_ACC - 1)) * 0.88) * (cfg.antiFlicker ? 0.88 : 1.0);
+        style = rgbStr(
+          Math.min(1, cr * k),
+          Math.min(1, (cg + 0.015) * k),
+          Math.min(1, (cb + 0.022) * k)
+        );
+      } else {
+        const idx = p - PAL_BASE_MIX;
+        const m = idx / (PAL_MIX - 1);
+        style = rgbStr(
+          Math.min(1, (cr * (1 - m) + 0.98 * m) * dim),
+          Math.min(1, ((cg + 0.03) * (1 - m) + 0.96 * m) * dim),
+          Math.min(1, ((cb + 0.04) * (1 - m) + 0.99 * m) * dim)
+        );
+      }
+
+      atlasCtx.fillStyle = style;
+      const oy = p * atlasCH;
+      const cy = oy + atlasCH * 0.52;
+      for (let i = 1; i < RAMP_LEN; i++) {
+        if (isAscii) {
+          const ch = cfg.antiFlicker
+            ? RAMP_SOFT[Math.min(RAMP_SOFT.length - 1, Math.floor((i * RAMP_SOFT.length) / RAMP_LEN))]
+            : RAMP_INK[i];
+          if (ch !== " ") {
+            atlasCtx.fillText(ch, i * atlasCW + atlasCW * 0.5, cy);
+          }
+        } else {
+          drawDotCell(atlasCtx, i * atlasCW, oy, atlasCW, atlasCH, i / (RAMP_LEN - 1), cfg.renderStyle);
+        }
+      }
+    }
+  }
+
+  function buildTitleAtlas(cw, ch) {
+    titleCW = Math.max(3, Math.round(cw));
+    titleCH = Math.max(4, Math.round(ch));
+    const totalP = PAL_SHAD + PAL_ACC + PAL_MIX;
+    titleAtlas.width = RAMP_LEN * titleCW;
+    titleAtlas.height = totalP * titleCH;
+    titleAtlasCtx.clearRect(0, 0, titleAtlas.width, titleAtlas.height);
+
+    const isAscii = cfg.renderStyle === "3";
+    if (isAscii) {
+      const fontPx = Math.max(6, Math.round(titleCH * 1.03));
+      titleAtlasCtx.font = `bold ${fontPx}px ${FONT_MONO}`;
+      titleAtlasCtx.textBaseline = "middle";
+      titleAtlasCtx.textAlign = "center";
+    }
+
+    const [cr, cg, cb] = normAccent();
+    for (let p = 0; p < totalP; p++) {
+      if (p === 0) {
+        titleAtlasCtx.fillStyle = "rgba(0, 0, 0, 0.94)";
+      } else if (p === 1) {
+        titleAtlasCtx.fillStyle = rgbaStr(cr * 0.24, cg * 0.06, cb * 0.08, 0.88);
+      } else if (p < PAL_SHAD + PAL_ACC) {
+        const idx = p - PAL_SHAD;
+        const k = 0.14 + (idx / (PAL_ACC - 1)) * 0.86;
+        titleAtlasCtx.fillStyle = rgbStr(
+          Math.min(1, cr * k),
+          Math.min(1, (cg + 0.015) * k),
+          Math.min(1, (cb + 0.022) * k)
+        );
+      } else {
+        const m = (p - (PAL_SHAD + PAL_ACC)) / (PAL_MIX - 1);
+        titleAtlasCtx.fillStyle = rgbStr(
+          Math.min(1, cr * (1 - m * 0.55) + 0.98 * m * 0.55),
+          Math.min(1, cg * (1 - m) + 0.92 * m),
+          Math.min(1, cb * (1 - m) + 0.95 * m)
+        );
+      }
+
+      const oy = p * titleCH;
+      const cy = oy + titleCH * 0.52;
+      for (let i = 1; i < RAMP_LEN; i++) {
+        if (isAscii) {
+          titleAtlasCtx.fillText(RAMP_INK[i], i * titleCW + titleCW * 0.5, cy);
+        } else {
+          drawDotCell(titleAtlasCtx, i * titleCW, oy, titleCW, titleCH, i / (RAMP_LEN - 1), cfg.renderStyle);
+        }
+      }
+    }
+  }
+
+  function buildBgAtlas(cw, ch) {
+    bgGlyphW = Math.max(6, Math.round(cw));
+    bgGlyphH = Math.max(6, Math.round(ch));
+    bgAtlas.width = BG_RAMP_LEN * bgGlyphW;
+    bgAtlas.height = BG_PAL_TOTAL * bgGlyphH;
+    bgAtlasCtx.clearRect(0, 0, bgAtlas.width, bgAtlas.height);
+
+    const isAscii = cfg.renderStyle === "3";
+    if (isAscii) {
+      const fontPx = Math.max(8, Math.round(bgGlyphH * 0.88));
+      bgAtlasCtx.font = `600 ${fontPx}px ${FONT_MONO}`;
+      bgAtlasCtx.textBaseline = "middle";
+      bgAtlasCtx.textAlign = "center";
+    }
+
+    const [cr, cg, cb] = normAccent();
+    for (let p = 0; p < BG_PAL_TOTAL; p++) {
+      if (p < BG_PAL_CRIM) {
+        // Deep blood crimson to vivid ruby
+        const t = p / (BG_PAL_CRIM - 1);
+        const k = 0.14 + Math.pow(t, 0.92) * 0.86;
+        bgAtlasCtx.fillStyle = rgbaStr(
+          Math.min(1, cr * k),
+          Math.min(1, (cg + 0.015) * k),
+          Math.min(1, (cb + 0.025) * k),
+          0.26 + t * 0.74
+        );
+      } else if (p < BG_PAL_CRIM + BG_PAL_SILVER) {
+        // Stark high-contrast noir silver-white (reference image signature tone!)
+        const t = (p - BG_PAL_CRIM) / (BG_PAL_SILVER - 1);
+        const k = 0.20 + Math.pow(t, 0.88) * 0.78;
+        bgAtlasCtx.fillStyle = rgbaStr(k * 0.96, k * 0.96, k * 0.99, 0.28 + t * 0.70);
+      } else {
+        // Luminous rose-white specular highlights
+        const m = (p - (BG_PAL_CRIM + BG_PAL_SILVER)) / (BG_PAL_HOT - 1);
+        bgAtlasCtx.fillStyle = rgbaStr(
+          Math.min(1, cr * (1 - m * 0.35) + 1.0 * m * 0.45),
+          Math.min(1, (cg + 0.08) * (1 - m) + 0.90 * m),
+          Math.min(1, (cb + 0.10) * (1 - m) + 0.94 * m),
+          0.84 + m * 0.16
+        );
+      }
+
+      const oy = p * bgGlyphH;
+      const cy = oy + bgGlyphH * 0.52;
+      for (let i = 1; i < BG_RAMP_LEN; i++) {
+        if (isAscii) {
+          bgAtlasCtx.fillText(BG_RAMP[i], i * bgGlyphW + bgGlyphW * 0.5, cy);
+        } else {
+          // Finer, smaller pinpoint scale (0.48) so background & cursor-lit dots stay razor-fine!
+          drawDotCell(bgAtlasCtx, i * bgGlyphW, oy, bgGlyphW, bgGlyphH, i / (BG_RAMP_LEN - 1), cfg.renderStyle, 0.48);
+        }
+      }
+    }
+  }
+
+  // Procedural 512x512 high-contrast chiaroscuro iris & gothic texture
+  const texW = 512, texH = 512;
+  const texData = new Uint8ClampedArray(texW * texH * 4);
+  (() => {
+    for (let y = 0; y < texH; y++) {
+      const v = y / (texH - 1), dv = v - 0.50;
+      for (let x = 0; x < texW; x++) {
+        const u = x / (texW - 1), du = u - 0.50;
+        const rad = Math.hypot(du, dv), ang = Math.atan2(dv, du);
+        const n1 = hashNoise(u * 6.5, v * 6.5, 1.3);
+        const n2 = hashNoise(u * 14.0, v * 14.0, 3.7);
+        const n3 = hashNoise(u * 29.0, v * 29.0, 7.1);
+        const fbm = 0.52 * n1 + 0.32 * n2 + 0.16 * n3;
+        // Dramatic radial turbine iris filaments inspired by reference image
+        const rays =
+          0.52 * Math.pow(Math.abs(Math.sin(ang * 11.0 + n1 * 1.1)), 3.2) +
+          0.38 * Math.pow(Math.abs(Math.cos(ang * 21.0 - rad * 14.0)), 4.5) +
+          0.30 * Math.pow(Math.abs(Math.sin(ang * 35.0 + Math.sin(rad * 19.0) * 1.4)), 2.2);
+        const dMid = rad - 0.18;
+        const irisPatch = Math.max(0, Math.min(1, 0.24 + 0.48 * fbm + 0.48 * rays - 0.36 * Math.exp(-(dMid * dMid) / 0.008)));
+        const irR = Math.min(1, 0.42 + 0.58 * irisPatch);
+        const irG = Math.max(0, Math.min(1, (irisPatch - 0.22) * 1.08));
+        const irB = Math.max(0, Math.min(1, (irisPatch - 0.20) * 1.10));
+
+        const duC = u - 0.26, dvC = v - 0.78;
+        const duB = u - 0.72, dvB = v - 0.22;
+        const cheekBias = Math.exp(-(duC * duC / 0.08 + dvC * dvC / 0.06)) * 0.42;
+        const browBias = Math.exp(-(duB * duB / 0.10 + dvB * dvB / 0.05)) * 0.24;
+        const skinV = Math.max(0, Math.min(1, fbm * 0.88 + cheekBias + browBias - 0.16));
+        const skR = Math.min(1, skinV * 1.12);
+        const skG = Math.max(0, Math.min(1, (skinV - 0.28) * 1.25));
+        const skB = Math.max(0, Math.min(1, (skinV - 0.26) * 1.25));
+
+        const inIris = smoothstep(0.38, 0.30, rad);
+        const p = (y * texW + x) * 4;
+        texData[p]     = ((irR * inIris + skR * (1 - inIris)) * 255) | 0;
+        texData[p + 1] = ((irG * inIris + skG * (1 - inIris)) * 255) | 0;
+        texData[p + 2] = ((irB * inIris + skB * (1 - inIris)) * 255) | 0;
+        texData[p + 3] = 255;
+      }
+    }
+  })();
+
+  let sr = 0.35, sg = 0.08, sb = 0.09;
+  function sampleEyeTex(u, v) {
+    const fx = Math.max(0, Math.min(texW - 1.001, u * (texW - 1)));
+    const fy = Math.max(0, Math.min(texH - 1.001, v * (texH - 1)));
+    const x0 = fx | 0, y0 = fy | 0;
+    const dx = fx - x0, dy = fy - y0;
+    const w00 = (1 - dx) * (1 - dy), w10 = dx * (1 - dy);
+    const w01 = (1 - dx) * dy,       w11 = dx * dy;
+    const p00 = (y0 * texW + x0) * 4;
+    const p10 = p00 + 4, p01 = p00 + texW * 4, p11 = p01 + 4;
+    const inv = 1 / 255;
+    sr = (texData[p00] * w00 + texData[p10] * w10 + texData[p01] * w01 + texData[p11] * w11) * inv;
+    sg = (texData[p00 + 1] * w00 + texData[p10 + 1] * w10 + texData[p01 + 1] * w01 + texData[p11 + 1] * w11) * inv;
+    sb = (texData[p00 + 2] * w00 + texData[p10 + 2] * w10 + texData[p01 + 2] * w01 + texData[p11 + 2] * w11) * inv;
+  }
+
+  // Wireframe hands loader (src set after initial resize so all grids are ready)
+  let handsPixels = null, handsImgW = 0, handsImgH = 0;
+  const handsImg = new Image();
+  handsImg.onload = () => {
+    handsImgW = handsImg.naturalWidth;
+    handsImgH = handsImg.naturalHeight;
+    const hc = document.createElement("canvas");
+    hc.width = handsImgW;
+    hc.height = handsImgH;
+    const hctx = hc.getContext("2d");
+    hctx.drawImage(handsImg, 0, 0);
+    handsPixels = hctx.getImageData(0, 0, handsImgW, handsImgH).data;
+    rebuildHandsGrid();
+  };
+
+  // Precision 3-Column Master Layout (1920x1080 virtual canvas scaled cleanly up to 3840x2160 4K)
+  let W = 0, H = 0, dprX = 1, dprY = 1;
+  let S = 1, OX = 0, OY = 0;
+  const L = {
+    col1X: 0, col1W: 0,
+    upperHandX: 0, upperHandY: 0, upperHandW: 0, upperHandH: 0,
+    lowerHandX: 0, lowerHandY: 0, lowerHandW: 0, lowerHandH: 0,
+    clockCX: 0, clockCY: 0,
+    eyePanelX: 0, eyePanelY: 0, eyePanelW: 0, eyePanelH: 0,
+    eyeX: 0, eyeY: 0, eyeW: 0, eyeH: 0,
+
+    titleX: 0, titleY: 0, titleW: 0, titleH: 0,
+    idBarX: 0, idBarY: 0, idBarW: 0, idBarH: 0,
+
+    col2X: 0, col2W: 0,
+    mediaX: 0, mediaY: 0, mediaW: 0, mediaH: 0,
+    coverX: 0, coverY: 0, coverW: 0, coverH: 0,
+    specX: 0, specY: 0, specW: 0, specH: 0,
+
+    col3X: 0, col3W: 0,
+    teleX: 0, teleY: 0, teleW: 0, teleH: 0,
+
+    botY: 0,
+  };
+
+  let eyeCols = 196, eyeRows = 160;
+  let tAx, tAy, tNx, tNy, tNz, tTiltX, tTiltY, tArch, tEdgeFade, tPullMask, tSkinN, tLashU, tLashL, eyeGrain, rowShift;
+  let upperHandCells = [], lowerHandCells = [];
+  let titleCols = 0, titleRows = 0, titleCells = [];
+
+  // Pre-baked offscreen caches for zero-lag 4K soft shadows & crisp static point-cloud hands
+  const titleShadowCanvas = document.createElement("canvas");
+  const titleShadowCtx = titleShadowCanvas.getContext("2d");
+  let titleShadowPad = 32;
+
+  const upperHandShadowCanvas = document.createElement("canvas");
+  const upperHandFgCanvas = document.createElement("canvas");
+  const lowerHandShadowCanvas = document.createElement("canvas");
+  const lowerHandFgCanvas = document.createElement("canvas");
+  let handCachePad = 24;
+
+  // High-Density 4K Background Micro-Dot Field + Pinpoint Rain + Floating Dust Motes + Mist
+  let bgCols = 0, bgRows = 0, bgStepX = 12, bgStepY = 12;
+  let bgCellNx, bgCellNy, bgCellPx, bgCellPy, bgCellMask, bgCellRad, bgCellAng, bgCellHash;
+  let rainStreams = [];
+  let dustMotes = [];
+  let mistPts = [];
+  const shockwaves = [];
+  let bgWaveFrameCounter = 0;
+
+  // Zen Mode, 3D Parallax, Thermal Load Stress, Eyelid Spasms & Cover Morph State
+  let zenMix = 0.0;
+  let parX = 0.0, parY = 0.0;
+  let loadStress = 0.0;
+  let bgTime = 0.0;
+  let stressWaveTimer = 0.0;
+  let twitchT = -1.0, nextTwitch = 0.8, twitchAmp = 0.0, twitchDir = 1.0;
+  let lidTwitchVal = 0.0, lidSkewVal = 0.0;
+  let audioRippleCooldown = 0.0;
+  let coverMorphT = 0.0;
+  let coverMorphPts = [];
+
+  const CRACK_ANGLES = [-2.55, -1.62, -0.58, 0.42, 1.38, 2.34];
+  function evalEyeCrack(rad, ang, reach) {
+    if (rad > reach) return 0.0;
+    let best = 0.0;
+    const zig1 = Math.sin(rad * 46.0) * 0.095 + Math.cos(rad * 94.0) * 0.042;
+    const zig2 = Math.cos(rad * 54.0 + 1.3) * 0.085 - Math.sin(rad * 112.0) * 0.038;
+    for (let k = 0; k < 6; k++) {
+      const base = CRACK_ANGLES[k] + (k % 2 === 0 ? zig1 : zig2) * (0.42 + rad * 2.25);
+      let da = ang - base;
+      if (da > Math.PI) da -= Math.PI * 2;
+      else if (da < -Math.PI) da += Math.PI * 2;
+      const width = (0.048 - rad * 0.042) / Math.max(0.052, rad * 1.42);
+      const ad = Math.abs(da);
+      if (ad < width) {
+        const v = (1.0 - ad / width) * smoothstep(reach, reach * 0.42, rad);
+        if (v > best) best = v;
+      }
+      if (rad > 0.082 && k < 4) {
+        const forkAng = base + (k % 2 === 0 ? 0.34 : -0.32) * smoothstep(0.082, 0.28, rad) + zig2 * 0.65;
+        let dfa = ang - forkAng;
+        if (dfa > Math.PI) dfa -= Math.PI * 2;
+        else if (dfa < -Math.PI) dfa += Math.PI * 2;
+        const fw = 0.032 / Math.max(0.075, rad * 1.55);
+        const afd = Math.abs(dfa);
+        if (afd < fw) {
+          const fv = (1.0 - afd / fw) * 0.88 * smoothstep(reach * 0.94, reach * 0.34, rad);
+          if (fv > best) best = fv;
+        }
+      }
+    }
+    return best;
+  }
+
+  function initBgParticles() {
+    rainStreams = [];
+    const streamCount = Math.max(36, Math.min(78, Math.floor(W / Math.max(28, 38 * S))));
+    for (let i = 0; i < streamCount; i++) {
+      const bucket = i % 3;
+      const depth = bucket === 0 ? 0.42 : (bucket === 1 ? 0.70 : 1.0);
+      const len = 10 + ((Math.random() * 18) | 0);
+      rainStreams.push({
+        x: ((i + 0.12 + Math.random() * 0.76) / streamCount) * W,
+        y: Math.random() * (H + 400 * S) - 200 * S,
+        speed: (36 + Math.random() * 82) * depth * S,
+        depth,
+        bucket,
+        len,
+        silver: Math.random() > 0.56,
+        phase: Math.random() * Math.PI * 2,
+      });
+    }
+
+    dustMotes = [];
+    const moteCount = Math.max(48, Math.min(110, Math.floor(W / Math.max(24, 30 * S))));
+    for (let i = 0; i < moteCount; i++) {
+      const depth = 0.30 + Math.random() * 0.70;
+      dustMotes.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        vy: -(8 + Math.random() * 24) * S,
+        vx: (Math.random() - 0.5) * 14 * S,
+        phase: Math.random() * Math.PI * 2,
+        freq: 0.6 + Math.random() * 1.6,
+        depth,
+        silver: Math.random() > 0.45,
+        r: Math.max(0.8, (0.7 + depth * 1.45) * S),
+      });
+    }
+
+    // Soft Atmospheric Micro-Dot Mist swirling gently around the 3D Eye & Hands
+    mistPts = [];
+    const mistCount = 86;
+    for (let i = 0; i < mistCount; i++) {
+      const zone = i < 52 ? 0 : 1; // 0 = eye perimeter mist, 1 = hands/clock ethereal mist
+      const ang = Math.random() * Math.PI * 2;
+      const spread = 0.45 + Math.random() * 0.85;
+      mistPts.push({
+        zone,
+        ang,
+        orbitSpd: (0.06 + Math.random() * 0.14) * (i % 2 === 0 ? 1 : -1),
+        spread,
+        phase: Math.random() * Math.PI * 2,
+        driftR: (12 + Math.random() * 28) * S,
+        r: Math.max(0.6, (0.55 + Math.random() * 1.15) * S),
+        silver: Math.random() > 0.38,
+      });
+    }
+  }
+
+  function rebuildBgBackdrop() {
+    bgBackdropCanvas.width = W;
+    bgBackdropCanvas.height = H;
+    const g = bgBackdropCtx;
+    const [cr, cg, cb] = normAccent();
+    const sd = cfg.shadowDepth;
+
+    // 1. Pitch-Black Abyssal Base with Ultra-Subtle Chiaroscuro Depth
+    g.fillStyle = "#000000";
+    g.fillRect(0, 0, W, H);
+
+    const baseGrad = g.createRadialGradient(
+      W * 0.48, H * 0.48, Math.min(W, H) * 0.04,
+      W * 0.50, H * 0.50, Math.max(W, H) * 0.72
+    );
+    baseGrad.addColorStop(0.00, rgbStr(cr * 0.055, cg * 0.025, cb * 0.032));
+    baseGrad.addColorStop(0.42, rgbStr(cr * 0.022, cg * 0.010, cb * 0.014));
+    baseGrad.addColorStop(0.78, "#020001");
+    baseGrad.addColorStop(1.00, "#000000");
+    g.fillStyle = baseGrad;
+    g.fillRect(0, 0, W, H);
+
+    // 2. Subtle Volumetric Ambient Glow Pools behind Focal Zones
+    if (sd > 0.05) {
+      g.save();
+      g.globalCompositeOperation = "lighter";
+      const pools = [
+        { x: L.eyeX + L.eyeW * 0.5, y: L.eyeY + L.eyeH * 0.5, rx: 430 * S, ry: 390 * S, a: 0.20 * sd },
+        { x: L.titleX + L.titleW * 0.5, y: L.titleY + L.titleH * 0.5, rx: 700 * S, ry: 210 * S, a: 0.18 * sd },
+        { x: L.clockCX, y: L.clockCY, rx: 280 * S, ry: 195 * S, a: 0.14 * sd },
+        { x: L.specX + L.specW * 0.5, y: L.specY + L.specH * 0.6, rx: 400 * S, ry: 260 * S, a: 0.11 * sd },
+      ];
+      for (const pl of pools) {
+        g.globalAlpha = Math.min(0.38, pl.a);
+        g.drawImage(glowRedSprite, pl.x - pl.rx, pl.y - pl.ry, pl.rx * 2, pl.ry * 2);
+      }
+      g.restore();
+    }
+
+    // 3. Delicate 4K Micro-Dot Coordinate Matrix Marks (ultra-minimal, zero clutter)
+    const gridSp = Math.max(56, Math.round(108 * S));
+    g.fillStyle = rgbaStr(cr * 0.8 + 0.2, cg * 0.5 + 0.2, cb * 0.5 + 0.2, 0.16);
+    const dotR = Math.max(0.8, 1.1 * S);
+    for (let y = OY % gridSp; y < H; y += gridSp) {
+      for (let x = OX % gridSp; x < W; x += gridSp) {
+        g.beginPath();
+        g.arc(x, y, dotR, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+
+    // 4. Deep Gothic Outer Vignette (carving edges into pure abyssal black)
+    const vig = g.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.34, W * 0.5, H * 0.5, Math.max(W, H) * 0.74);
+    vig.addColorStop(0.0, "rgba(0,0,0,0)");
+    vig.addColorStop(0.70, "rgba(0,0,0,0.28)");
+    vig.addColorStop(1.0, "rgba(0,0,0,0.82)");
+    g.fillStyle = vig;
+    g.fillRect(0, 0, W, H);
+  }
+
+  function bakeGlassPanel(g, x, y, w, h, hasHeader, isRecessedEye) {
+    const [cr, cg, cb] = normAccent();
+    const sd = cfg.shadowDepth;
+    const headH = Math.round(25 * S);
+
+    // 1. Deep Multi-Stage Cast Drop Shadows + Subtle Crimson Rim Glow (baked once!)
+    if (sd > 0.02) {
+      g.save();
+      g.shadowColor = rgbaStr(0, 0, 0, Math.min(0.99, 0.92 * sd));
+      g.shadowBlur = Math.round(48 * S * sd);
+      g.shadowOffsetX = 0;
+      g.shadowOffsetY = Math.round(18 * S * sd);
+      g.fillStyle = "rgba(2, 0, 1, 0.94)";
+      g.fillRect(x, y, w, h);
+
+      g.shadowColor = "rgba(0, 0, 0, 0.98)";
+      g.shadowBlur = Math.round(15 * S * sd);
+      g.shadowOffsetY = Math.round(6 * S * sd);
+      g.fillRect(x, y, w, h);
+
+      g.shadowColor = rgbaStr(cr, cg * 0.65, cb * 0.68, Math.min(0.42, 0.22 * sd));
+      g.shadowBlur = Math.round(24 * S * sd);
+      g.shadowOffsetY = 0;
+      g.strokeStyle = rgbaStr(cr, cg, cb, 0.25);
+      g.lineWidth = Math.max(1, Math.round(1.3 * S));
+      g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+      g.restore();
+    }
+
+    // 2. Dark Obsidian Glass Body (high-contrast pitch-dark translucency)
+    const bodyGrad = g.createLinearGradient(x, y, x, y + h);
+    bodyGrad.addColorStop(0.00, "rgba(10, 2, 4, 0.84)");
+    bodyGrad.addColorStop(0.40, "rgba(4, 1, 2, 0.89)");
+    bodyGrad.addColorStop(1.00, "rgba(1, 0, 1, 0.93)");
+    g.fillStyle = bodyGrad;
+    g.fillRect(x, y, w, h);
+
+    // 3. Recessed Inner Inset Shadow
+    if (sd > 0.05) {
+      const insetSize = Math.round(20 * S);
+      const topY = hasHeader ? y + headH : y;
+      const topSh = g.createLinearGradient(0, topY, 0, topY + insetSize);
+      topSh.addColorStop(0, "rgba(0, 0, 0, 0.66)");
+      topSh.addColorStop(1, "rgba(0, 0, 0, 0)");
+      g.fillStyle = topSh;
+      g.fillRect(x + 1, topY, w - 2, insetSize);
+
+      const botSh = g.createLinearGradient(0, y + h, 0, y + h - insetSize);
+      botSh.addColorStop(0, "rgba(0, 0, 0, 0.68)");
+      botSh.addColorStop(1, "rgba(0, 0, 0, 0)");
+      g.fillStyle = botSh;
+      g.fillRect(x + 1, y + h - insetSize, w - 2, insetSize);
+
+      if (isRecessedEye) {
+        const cx = x + w * 0.5, cy = y + h * 0.5;
+        const radVig = g.createRadialGradient(cx, cy, Math.min(w, h) * 0.22, cx, cy, Math.max(w, h) * 0.62);
+        radVig.addColorStop(0.0, rgbaStr(cr * 0.12, cg * 0.03, cb * 0.04, 0.22));
+        radVig.addColorStop(0.55, "rgba(0,0,0,0.14)");
+        radVig.addColorStop(1.0, "rgba(0,0,0,0.84)");
+        g.fillStyle = radVig;
+        g.fillRect(x + 1, y + 1, w - 2, h - 2);
+      }
+    }
+
+    // 4. Sleek Header Glass Strip
+    if (hasHeader) {
+      const hGrad = g.createLinearGradient(x, y, x + w, y + headH);
+      hGrad.addColorStop(0.00, rgbaStr(cr * 0.26, cg * 0.12, cb * 0.13, 0.72));
+      hGrad.addColorStop(0.55, rgbaStr(cr * 0.10, cg * 0.05, cb * 0.06, 0.56));
+      hGrad.addColorStop(1.00, rgbaStr(cr * 0.18, cg * 0.08, cb * 0.09, 0.66));
+      g.fillStyle = hGrad;
+      g.fillRect(x + 1, y + 1, w - 2, headH);
+
+      const divGrad = g.createLinearGradient(x, y + headH, x + w, y + headH);
+      divGrad.addColorStop(0.0, rgbaStr(cr * 0.76, cg * 0.52, cb * 0.54, 0.72));
+      divGrad.addColorStop(0.5, rgbaStr(cr * 0.36, cg * 0.26, cb * 0.28, 0.38));
+      divGrad.addColorStop(1.0, rgbaStr(cr * 0.76, cg * 0.52, cb * 0.54, 0.72));
+      g.strokeStyle = divGrad;
+      g.lineWidth = Math.max(1, Math.round(1.1 * S));
+      g.beginPath();
+      g.moveTo(x + 1, y + headH + 0.5);
+      g.lineTo(x + w - 1, y + headH + 0.5);
+      g.stroke();
+    }
+
+    // 5. Razor-Sharp Outer Border + Subtle Silver-Rose Top Glass Bevel
+    g.strokeStyle = rgbaStr(cr * 0.48, cg * 0.42, cb * 0.44, 0.72);
+    g.lineWidth = Math.max(1, Math.round(1.25 * S));
+    g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+
+    const topSpec = g.createLinearGradient(x, y + 1, x + w, y + 1);
+    topSpec.addColorStop(0.0, "rgba(255, 255, 255, 0)");
+    topSpec.addColorStop(0.25, rgbaStr(Math.min(1, cr + 0.3), Math.min(1, cg + 0.25), Math.min(1, cb + 0.25), 0.24));
+    topSpec.addColorStop(0.5, "rgba(255, 232, 236, 0.36)");
+    topSpec.addColorStop(0.75, rgbaStr(Math.min(1, cr + 0.3), Math.min(1, cg + 0.25), Math.min(1, cb + 0.25), 0.24));
+    topSpec.addColorStop(1.0, "rgba(255, 255, 255, 0)");
+    g.fillStyle = topSpec;
+    g.fillRect(x + 2, y + 1, w - 4, Math.max(1, Math.round(1.2 * S)));
+  }
+
+  function rebuildPanelBackdrop() {
+    panelBackdropCanvas.width = W;
+    panelBackdropCanvas.height = H;
+    const g = panelBackdropCtx;
+    g.clearRect(0, 0, W, H);
+
+    eyePanelBackdropCanvas.width = W;
+    eyePanelBackdropCanvas.height = H;
+    const eg = eyePanelBackdropCtx;
+    eg.clearRect(0, 0, W, H);
+
+    if (cfg.showCorners) {
+      bakeGlassPanel(eg, L.eyePanelX, L.eyePanelY, L.eyePanelW, L.eyePanelH, false, true);
+    }
+
+    bakeGlassPanel(g, L.idBarX, L.idBarY, L.idBarW, L.idBarH, true, false);
+    if (cfg.showMedia) {
+      bakeGlassPanel(g, L.mediaX, L.mediaY, L.mediaW, L.mediaH, true, false);
+    }
+    if (cfg.showSpectrum) {
+      bakeGlassPanel(g, L.specX, L.specY, L.specW, L.specH, true, false);
+    }
+    if (cfg.showTelemetry) {
+      bakeGlassPanel(g, L.teleX, L.teleY, L.teleW, L.teleH, true, false);
+    }
+  }
+
+  function rebuildTitleGrid() {
+    titleCells = [];
+    const text = (cfg.titleText || "X3LYZE").trim() || "X3LYZE";
+    if (!L.titleW || !L.titleH || !titleCW || !titleCH) return;
+
+    titleCols = Math.max(36, Math.floor(L.titleW / titleCW));
+    titleRows = Math.max(14, Math.floor(L.titleH / titleCH));
+
+    const tmp = document.createElement("canvas");
+    tmp.width = 1400;
+    tmp.height = 300;
+    const tctx = tmp.getContext("2d");
+    tctx.fillStyle = "#000";
+    tctx.fillRect(0, 0, tmp.width, tmp.height);
+    tctx.fillStyle = "#fff";
+    tctx.font = `900 220px "Arial Black", Impact, Consolas, sans-serif`;
+    tctx.textBaseline = "middle";
+    tctx.textAlign = "left";
+    tctx.fillText(text, 20, 155);
+
+    const td = tctx.getImageData(0, 0, tmp.width, tmp.height).data;
+    let minX = tmp.width, maxX = 0, minY = tmp.height, maxY = 0;
+    for (let y = 0; y < tmp.height; y++) {
+      for (let x = 0; x < tmp.width; x++) {
+        if (td[(y * tmp.width + x) * 4] > 40) {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+    if (maxX <= minX || maxY <= minY) return;
+
+    const off = document.createElement("canvas");
+    off.width = titleCols;
+    off.height = titleRows;
+    const octx = off.getContext("2d");
+    octx.fillStyle = "#000";
+    octx.fillRect(0, 0, titleCols, titleRows);
+
+    const bw = maxX - minX + 1, bh = maxY - minY + 1;
+    const targetW = titleCols * 0.98;
+    const targetH = titleRows * 0.92;
+    octx.drawImage(
+      tmp, minX, minY, bw, bh,
+      Math.floor((titleCols - targetW) * 0.5),
+      Math.floor((titleRows - targetH) * 0.5),
+      targetW, targetH
+    );
+
+    const img = octx.getImageData(0, 0, titleCols, titleRows).data;
+    for (let r = 0; r < titleRows; r++) {
+      for (let c = 0; c < titleCols; c++) {
+        const a = img[(r * titleCols + c) * 4] / 255;
+        if (a > 0.20) {
+          const aL = c > 0 ? img[(r * titleCols + c - 1) * 4] / 255 : 0;
+          const aR = c + 1 < titleCols ? img[(r * titleCols + c + 1) * 4] / 255 : 0;
+          const aU = r > 0 ? img[((r - 1) * titleCols + c) * 4] / 255 : 0;
+          const aD = r + 1 < titleRows ? img[((r + 1) * titleCols + c) * 4] / 255 : 0;
+          const edge = (aL < 0.20 || aR < 0.20 || aU < 0.20 || aD < 0.20) ? 1 : 0;
+          titleCells.push({
+            c, r,
+            nx: c / Math.max(1, titleCols - 1),
+            ny: r / Math.max(1, titleRows - 1),
+            cov: a,
+            edge
+          });
+        }
+      }
+    }
+    bakeTitleShadow();
+  }
+
+  function bakeTitleShadow() {
+    titleShadowPad = Math.max(24, Math.round(32 * S));
+    const w = Math.max(16, Math.round(L.titleW + titleShadowPad * 2));
+    const h = Math.max(16, Math.round(L.titleH + titleShadowPad * 2));
+    titleShadowCanvas.width = w;
+    titleShadowCanvas.height = h;
+    const g = titleShadowCtx;
+    g.clearRect(0, 0, w, h);
+    if (titleCells.length === 0 || cfg.shadowDepth <= 0.05) return;
+
+    const cw = titleCW, ch = titleCH;
+    const shX = Math.round(5.0 * S * cfg.shadowDepth);
+    const shY = Math.round(7.5 * S * cfg.shadowDepth);
+    const midX = Math.round(2.2 * S * cfg.shadowDepth);
+    const midY = Math.round(3.2 * S * cfg.shadowDepth);
+
+    // Pre-baked Soft Gaussian Drop Shadow behind entire Point-Cloud Title
+    g.save();
+    g.shadowColor = "rgba(0, 0, 0, 0.96)";
+    g.shadowBlur = Math.round(24 * S * cfg.shadowDepth);
+    g.shadowOffsetX = Math.round(4 * S * cfg.shadowDepth);
+    g.shadowOffsetY = Math.round(8 * S * cfg.shadowDepth);
+    g.fillStyle = "rgba(2, 0, 1, 0.90)";
+    for (let i = 0; i < titleCells.length; i++) {
+      const tc = titleCells[i];
+      g.fillRect(titleShadowPad + tc.c * cw, titleShadowPad + tc.r * ch, cw + 1, ch + 1);
+    }
+    g.restore();
+
+    // Crisp 3D Extruded Dot Shadow + Dark Crimson Depth Rim
+    for (let i = 0; i < titleCells.length; i++) {
+      const tc = titleCells[i];
+      const dx = titleShadowPad + tc.c * cw;
+      const dy = titleShadowPad + tc.r * ch;
+      const ci = Math.min(RAMP_LEN - 1, Math.max(6, (tc.cov * 16) | 0));
+      g.drawImage(titleAtlas, ci * cw, 0, cw, ch, dx + shX, dy + shY, cw, ch);
+      if (tc.edge) {
+        g.drawImage(titleAtlas, ci * cw, ch, cw, ch, dx + midX, dy + midY, cw, ch);
+      }
+    }
+  }
+
+  function bakeSingleHand(cells, dstX, dstY, dstW, dstH, shadCanvas, fgCanvas) {
+    handCachePad = Math.max(18, Math.round(24 * S));
+    const w = Math.max(16, Math.round(dstW + handCachePad * 2));
+    const h = Math.max(16, Math.round(dstH + handCachePad * 2));
+    shadCanvas.width = w;
+    shadCanvas.height = h;
+    fgCanvas.width = w;
+    fgCanvas.height = h;
+
+    const sg = shadCanvas.getContext("2d");
+    const fg = fgCanvas.getContext("2d");
+    sg.clearRect(0, 0, w, h);
+    fg.clearRect(0, 0, w, h);
+    if (cells.length === 0) return;
+
+    const cw = atlasCW, ch = atlasCH;
+    const shX = Math.round(5.0 * S * cfg.shadowDepth);
+    const shY = Math.round(6.5 * S * cfg.shadowDepth);
+
+    // Pre-baked Soft Gaussian Drop Shadow for Point-Cloud Hand
+    if (cfg.shadowDepth > 0.05) {
+      sg.save();
+      sg.shadowColor = "rgba(0, 0, 0, 0.96)";
+      sg.shadowBlur = Math.round(16 * S * cfg.shadowDepth);
+      sg.shadowOffsetX = shX;
+      sg.shadowOffsetY = shY;
+      for (let i = 0; i < cells.length; i++) {
+        const cell = cells[i];
+        if (cell.lum < 0.16) continue;
+        const ci = Math.min(RAMP_LEN - 1, Math.max(3, (cell.lum * (RAMP_LEN - 1)) | 0));
+        sg.drawImage(atlasCanvas, ci * cw, 0, cw, ch, (cell.px - dstX) + handCachePad, (cell.py - dstY) + handCachePad, cw, ch);
+      }
+      sg.restore();
+    }
+
+    // Pre-baked Crisp Stark-Silver & Crimson Point-Cloud Hand Foreground
+    for (let i = 0; i < cells.length; i++) {
+      const cell = cells[i];
+      if (cell.lum < 0.12) continue;
+      const ci = Math.min(RAMP_LEN - 1, Math.max(3, (cell.lum * (RAMP_LEN - 1)) | 0));
+      let pi;
+      if (cell.lum > 0.42) {
+        pi = PAL_BASE_GRAY + Math.min(PAL_GRAY - 1, Math.max(7, (cell.lum * (PAL_GRAY - 1)) | 0));
+      } else {
+        const m = Math.min(PAL_MIX - 1, ((cell.lum - 0.12) / 0.30 * (PAL_MIX - 1)) | 0);
+        pi = PAL_BASE_MIX + Math.max(2, m);
+      }
+      fg.drawImage(atlasCanvas, ci * cw, pi * ch, cw, ch, (cell.px - dstX) + handCachePad, (cell.py - dstY) + handCachePad, cw, ch);
+    }
+  }
+
+  function bakeHandsLayers() {
+    bakeSingleHand(upperHandCells, L.upperHandX, L.upperHandY, L.upperHandW, L.upperHandH, upperHandShadowCanvas, upperHandFgCanvas);
+    bakeSingleHand(lowerHandCells, L.lowerHandX, L.lowerHandY, L.lowerHandW, L.lowerHandH, lowerHandShadowCanvas, lowerHandFgCanvas);
+  }
+
+  function rebuildHandsGrid() {
+    upperHandCells = [];
+    lowerHandCells = [];
+    if (!handsPixels || !atlasCW || !atlasCH) return;
+
+    function sampleHandRegion(u0, u1, v0, v1, dstX, dstY, dstW, dstH, outArr) {
+      const cols = Math.max(20, Math.floor(dstW / atlasCW));
+      const rows = Math.max(14, Math.floor(dstH / atlasCH));
+      const rx = 148 * S, ry = 54 * S;
+
+      for (let r = 0; r < rows; r++) {
+        const fv = v0 + ((r + 0.5) / rows) * (v1 - v0);
+        const sy = Math.min(handsImgH - 1, Math.floor(fv * handsImgH));
+        const py = (dstY + r * atlasCH) | 0;
+        for (let c = 0; c < cols; c++) {
+          const fu = u0 + ((c + 0.5) / cols) * (u1 - u0);
+          const sx = Math.min(handsImgW - 1, Math.floor(fu * handsImgW));
+          const px = (dstX + c * atlasCW) | 0;
+
+          let rawMax = 0;
+          for (let dy = 0; dy <= 1; dy++) {
+            const yy = Math.min(handsImgH - 1, sy + dy);
+            for (let dx = 0; dx <= 1; dx++) {
+              const xx = Math.min(handsImgW - 1, sx + dx);
+              const val = handsPixels[(yy * handsImgW + xx) * 4] / 255;
+              if (val > rawMax) rawMax = val;
+            }
+          }
+          if (rawMax > 0.06) {
+            const dcx = (px - L.clockCX) / Math.max(1, rx);
+            const dcy = (py - L.clockCY) / Math.max(1, ry);
+            const pocketFade = smoothstep(0.75, 1.15, Math.hypot(dcx, dcy));
+            const lum = Math.min(1.0, Math.pow(rawMax, 0.62) * 1.28) * pocketFade;
+            if (lum > 0.08) {
+              outArr.push({ px, py, u: fu, v: fv, lum });
+            }
+          }
+        }
+      }
+    }
+
+    sampleHandRegion(0.27, 1.00, 0.00, 0.48, L.upperHandX, L.upperHandY, L.upperHandW, L.upperHandH, upperHandCells);
+    sampleHandRegion(0.00, 0.68, 0.51, 1.00, L.lowerHandX, L.lowerHandY, L.lowerHandW, L.lowerHandH, lowerHandCells);
+    bakeHandsLayers();
+  }
+
+  // Album cover Fine Micro-Dot Halftone cache
+  let currentThumbImg = null;
+  let coverCacheDirty = true;
+  const coverAsciiCanvas = document.createElement("canvas");
+  const coverAsciiCtx = coverAsciiCanvas.getContext("2d");
+
+  function rebuildCoverCache() {
+    coverCacheDirty = false;
+    if (!L.coverW || !L.coverH) return;
+    coverAsciiCanvas.width = Math.max(16, Math.round(L.coverW));
+    coverAsciiCanvas.height = Math.max(16, Math.round(L.coverH));
+    coverAsciiCtx.fillStyle = "#020001";
+    coverAsciiCtx.fillRect(0, 0, coverAsciiCanvas.width, coverAsciiCanvas.height);
+
+    if (!currentThumbImg) return;
+
+    if (cfg.coverMode === "3") {
+      const iw = currentThumbImg.naturalWidth || 1, ih = currentThumbImg.naturalHeight || 1;
+      const scale = Math.max(coverAsciiCanvas.width / iw, coverAsciiCanvas.height / ih);
+      const dw = iw * scale, dh = ih * scale;
+      coverAsciiCtx.imageSmoothingEnabled = true;
+      coverAsciiCtx.drawImage(
+        currentThumbImg,
+        (coverAsciiCanvas.width - dw) * 0.5,
+        (coverAsciiCanvas.height - dh) * 0.5,
+        dw, dh
+      );
+      return;
+    }
+
+    const isAscii = cfg.renderStyle === "3";
+    const cols = Math.max(44, Math.min(140, Math.round(cfg.coverCols)));
+    const cw = coverAsciiCanvas.width / cols;
+    const ch = isAscii ? (cw * 1.52) : (cw * 1.08);
+    const rows = Math.max(20, Math.floor(coverAsciiCanvas.height / ch));
+    const offY = (coverAsciiCanvas.height - rows * ch) * 0.5;
+
+    const samp = document.createElement("canvas");
+    samp.width = cols;
+    samp.height = rows;
+    const sctx = samp.getContext("2d");
+    const iw = currentThumbImg.naturalWidth || 1, ih = currentThumbImg.naturalHeight || 1;
+    const scale = Math.max(cols / iw, rows / ih);
+    const dw = iw * scale, dh = ih * scale;
+    sctx.drawImage(currentThumbImg, (cols - dw) * 0.5, (rows - dh) * 0.5, dw, dh);
+    const data = sctx.getImageData(0, 0, cols, rows).data;
+
+    let lumSum = 0;
+    const lumGrid = new Float32Array(cols * rows);
+    for (let i = 0; i < cols * rows; i++) {
+      const p = i * 4;
+      const rr = data[p] / 255, gg = data[p + 1] / 255, bb = data[p + 2] / 255;
+      const l = rr * 0.30 + gg * 0.55 + bb * 0.15;
+      lumGrid[i] = l;
+      lumSum += l;
+    }
+    const meanLum = lumSum / Math.max(1, cols * rows);
+    const brightBg = meanLum > 0.60;
+
+    if (isAscii) {
+      coverAsciiCtx.font = `bold ${Math.max(6, Math.round(ch * 1.04))}px ${FONT_MONO}`;
+      coverAsciiCtx.textBaseline = "middle";
+      coverAsciiCtx.textAlign = "center";
+    }
+
+    const [cr, cg, cb] = normAccent();
+
+    for (let r = 0; r < rows; r++) {
+      const oy = offY + r * ch;
+      const py = oy + ch * 0.5;
+      for (let c = 0; c < cols; c++) {
+        const idx = r * cols + c;
+        const p = idx * 4;
+        let rr = data[p] / 255, gg = data[p + 1] / 255, bb = data[p + 2] / 255;
+
+        const lC = lumGrid[idx];
+        const lR = c + 1 < cols ? lumGrid[idx + 1] : lC;
+        const lD = r + 1 < rows ? lumGrid[idx + cols] : lC;
+        const edge = Math.min(1, (Math.abs(lC - lR) + Math.abs(lC - lD)) * 2.5);
+
+        let lum;
+        if (brightBg && cfg.coverMode === "2") {
+          const invContrast = Math.abs(lC - meanLum) * 1.48 + edge * 0.58;
+          lum = Math.min(1, Math.max(0.12, lC * 0.48 + invContrast * 0.64));
+        } else {
+          rr = Math.min(1, Math.pow(rr, 0.88) * 1.12);
+          gg = Math.min(1, Math.pow(gg, 0.88) * 1.12);
+          bb = Math.min(1, Math.pow(bb, 0.88) * 1.12);
+          lum = Math.min(1, Math.max(rr * 0.35 + gg * 0.50 + bb * 0.15, Math.max(rr, gg, bb) * 0.62) * 0.88 + edge * 0.30);
+        }
+        if (lum <= 0.08) continue;
+
+        if (cfg.coverMode === "2") {
+          if (lum > 0.72) {
+            coverAsciiCtx.fillStyle = rgbStr(lum * 0.96, lum * 0.94, lum * 0.97);
+          } else {
+            const k = 0.22 + lum * 0.94;
+            coverAsciiCtx.fillStyle = rgbStr(Math.min(1, cr * k), Math.min(1, (cg + 0.02) * k), Math.min(1, (cb + 0.025) * k));
+          }
+        } else {
+          coverAsciiCtx.fillStyle = rgbStr(rr, gg, bb);
+        }
+
+        if (isAscii) {
+          const ci = Math.min(RAMP_LEN - 1, Math.max(1, Math.floor(lum * (RAMP_LEN - 1))));
+          coverAsciiCtx.fillText(RAMP_INK[ci], (c + 0.5) * cw, py);
+        } else {
+          drawDotCell(coverAsciiCtx, c * cw, oy, cw, ch, lum, cfg.renderStyle);
+        }
+      }
+    }
+  }
+
+  function buildBgGrid() {
+    // Ultra-fine near-square 4K micro-dot background matrix (~160..204 cols)
+    const isAscii = cfg.renderStyle === "3";
+    const targetCols = isAscii
+      ? (W >= 3000 ? 148 : 116)
+      : (W >= 3000 ? 204 : (W >= 2200 ? 180 : 160));
+    bgStepX = Math.max(8, Math.round(W / targetCols));
+    bgStepY = isAscii ? Math.max(18, Math.round(bgStepX * 1.44)) : Math.max(8, Math.round(bgStepX * 1.04));
+    bgCols = Math.ceil(W / bgStepX) + 1;
+    bgRows = Math.ceil(H / bgStepY) + 1;
+
+    buildBgAtlas(bgStepX, bgStepY);
+
+    bgWaveCanvas.width = W;
+    bgWaveCanvas.height = H;
+
+    const total = bgCols * bgRows;
+    bgCellNx = new Float32Array(total);
+    bgCellNy = new Float32Array(total);
+    bgCellPx = new Int16Array(total);
+    bgCellPy = new Int16Array(total);
+    bgCellMask = new Float32Array(total);
+    bgCellRad = new Float32Array(total);
+    bgCellAng = new Float32Array(total);
+    bgCellHash = new Float32Array(total);
+
+    const panels = [];
+    panels.push({ x: L.idBarX, y: L.idBarY, w: L.idBarW, h: L.idBarH });
+    if (cfg.showCorners) panels.push({ x: L.eyePanelX, y: L.eyePanelY, w: L.eyePanelW, h: L.eyePanelH });
+    if (cfg.showMedia) panels.push({ x: L.mediaX, y: L.mediaY, w: L.mediaW, h: L.mediaH });
+    if (cfg.showSpectrum) panels.push({ x: L.specX, y: L.specY, w: L.specW, h: L.specH });
+    if (cfg.showTelemetry) panels.push({ x: L.teleX, y: L.teleY, w: L.teleW, h: L.teleH });
+
+    const aspect = W / Math.max(1, H);
+    const pad = Math.round(12 * S);
+    let seed = 13374209;
+    for (let r = 0; r < bgRows; r++) {
+      const py = r * bgStepY;
+      const ny = (py / Math.max(1, H)) * 2 - 1;
+      for (let c = 0; c < bgCols; c++) {
+        const idx = r * bgCols + c;
+        const px = c * bgStepX;
+        const nx = (px / Math.max(1, W)) * 2 - 1;
+        bgCellPx[idx] = px;
+        bgCellPy[idx] = py;
+        bgCellNx[idx] = nx;
+        bgCellNy[idx] = ny;
+
+        // Polar coordinates centered subtly around upper-center for the giant breathing eclipse corona
+        const dx = (nx - 0.04) * aspect;
+        const dy = (ny + 0.04);
+        bgCellRad[idx] = Math.hypot(dx, dy);
+        bgCellAng[idx] = Math.atan2(dy, dx);
+
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        bgCellHash[idx] = ((seed / 4294967296) - 0.5) * 0.22;
+
+        let mask = 1.0;
+        for (let i = 0; i < panels.length; i++) {
+          const p = panels[i];
+          if (px > p.x + pad && px < p.x + p.w - pad && py > p.y + pad && py < p.y + p.h - pad) {
+            mask = 0.24;
+            break;
+          }
+        }
+        bgCellMask[idx] = mask;
+      }
+    }
+    bgWaveFrameCounter = 0;
+  }
+
+  function resize() {
+    const winW = Math.max(320, window.innerWidth || 1920);
+    const winH = Math.max(240, window.innerHeight || 1080);
+    const rawDpr = cfg.hires4k ? Math.min(window.devicePixelRatio || 1, 2.5) : 1.0;
+
+    let targetW = Math.floor(winW * rawDpr);
+    let targetH = Math.floor(winH * rawDpr);
+    if (targetW > 3840 || targetH > 2160) {
+      const k = Math.min(3840 / targetW, 2160 / targetH);
+      targetW = Math.floor(targetW * k);
+      targetH = Math.floor(targetH * k);
+    }
+
+    W = Math.max(320, targetW);
+    H = Math.max(240, targetH);
+    dprX = W / winW;
+    dprY = H / winH;
+
+    canvas.width = W;
+    canvas.height = H;
+    ctx.imageSmoothingEnabled = true;
+
+    S = Math.min(W / 1920, H / 1080) * cfg.zoom;
+    OX = Math.floor((W - 1920 * S) * 0.5);
+    OY = Math.floor((H - 1080 * S) * 0.5);
+
+    L.col1X = Math.round(OX + 60 * S);
+    L.col1W = Math.round(570 * S);
+
+    L.col2X = Math.round(OX + 656 * S);
+    L.col2W = Math.round(530 * S);
+
+    L.col3X = Math.round(OX + 1212 * S);
+    L.col3W = Math.round(648 * S);
+
+    const mainTopY = Math.round(OY + 330 * S);
+    const mainBotY = Math.round(OY + 946 * S);
+    const mainH = mainBotY - mainTopY;
+
+    L.clockCX    = Math.round(L.col1X + L.col1W * 0.455);
+    L.clockCY    = Math.round(OY + 188 * S);
+    L.upperHandX = Math.round(L.col1X + 125 * S);
+    L.upperHandY = Math.round(OY + 24 * S);
+    L.upperHandW = Math.round(440 * S);
+    L.upperHandH = Math.round(158 * S);
+
+    L.lowerHandX = Math.round(L.col1X + 4 * S);
+    L.lowerHandY = Math.round(OY + 226 * S);
+    L.lowerHandW = Math.round(435 * S);
+    L.lowerHandH = Math.round(164 * S);
+
+    L.eyePanelX = L.col1X;
+    L.eyePanelY = mainTopY;
+    L.eyePanelW = L.col1W;
+    L.eyePanelH = mainH;
+    L.eyeX = L.eyePanelX + Math.round(10 * S);
+    L.eyeY = L.eyePanelY + Math.round(12 * S);
+    L.eyeW = L.eyePanelW - Math.round(20 * S);
+    L.eyeH = L.eyePanelH - Math.round(24 * S);
+
+    const spanRightW = (L.col3X + L.col3W) - L.col2X;
+    L.titleX = L.col2X;
+    L.titleY = Math.round(OY + 46 * S);
+    L.titleW = spanRightW;
+    L.titleH = Math.round(192 * S);
+
+    L.idBarX = L.col2X;
+    L.idBarY = Math.round(OY + 252 * S);
+    L.idBarW = spanRightW;
+    L.idBarH = Math.round(58 * S);
+
+    L.mediaX = L.col2X;
+    L.mediaY = mainTopY;
+    L.mediaW = L.col2W;
+    L.mediaH = Math.round(332 * S);
+
+    L.coverW = Math.round(296 * S);
+    L.coverH = Math.round(188 * S);
+    L.coverX = L.mediaX + Math.round((L.mediaW - L.coverW) * 0.5);
+    L.coverY = L.mediaY + Math.round(34 * S);
+
+    L.specX = L.col2X;
+    L.specY = L.mediaY + L.mediaH + Math.round(16 * S);
+    L.specW = L.col2W;
+    L.specH = mainBotY - L.specY;
+
+    L.teleX = L.col3X;
+    L.teleY = mainTopY;
+    L.teleW = L.col3W;
+    L.teleH = mainH;
+
+    L.botY = Math.round(OY + 986 * S);
+
+    const isAscii = cfg.renderStyle === "3";
+    eyeCols = Math.max(96, Math.min(240, Math.round(cfg.eyeCols)));
+    const rawCW = Math.max(3, L.eyeW / eyeCols);
+    const rawCH = isAscii ? (rawCW * 1.56) : (rawCW * 1.08);
+    buildGlyphAtlas(rawCW, rawCH);
+    eyeCols = Math.max(64, Math.floor(L.eyeW / atlasCW));
+    eyeRows = Math.max(40, Math.floor(L.eyeH / atlasCH));
+
+    const tCW = isAscii ? Math.max(4, 5.4 * S) : Math.max(3, 5.0 * S);
+    const tCH = isAscii ? Math.max(7, 8.4 * S) : Math.max(4, 5.4 * S);
+    buildTitleAtlas(tCW, tCH);
+
+    buildFxSprites();
+    rebuildBgBackdrop();
+    rebuildPanelBackdrop();
+    buildBgGrid();
+    initBgParticles();
+
+    const n = eyeCols * eyeRows;
+    tAx = new Float32Array(n);
+    tAy = new Float32Array(n);
+    tNx = new Float32Array(n);
+    tNy = new Float32Array(n);
+    tNz = new Float32Array(n);
+    tTiltX = new Float32Array(n);
+    tTiltY = new Float32Array(n);
+    tArch = new Float32Array(n);
+    tEdgeFade = new Float32Array(n);
+    tPullMask = new Float32Array(n);
+    tSkinN = new Float32Array(n);
+    tLashU = new Float32Array(n);
+    tLashL = new Float32Array(n);
+    eyeGrain = new Float32Array(n);
+    rowShift = new Int16Array(eyeRows + 4);
+
+    const aspect = (eyeCols * atlasCW) / Math.max(1, eyeRows * atlasCH);
+    const invUnit = 1.0 / Math.max(0.14, 0.348 * cfg.eyeSize);
+    const rSphere = 1.18, rSphere2 = rSphere * rSphere, invR = 1.0 / rSphere;
+    let seed = 6661337;
+
+    for (let r = 0; r < eyeRows; r++) {
+      const uvY = (r + 0.5) / eyeRows;
+      const nyBox = uvY * 2.0 - 1.0;
+      const ay = (uvY - 0.5) * invUnit;
+      for (let c = 0; c < eyeCols; c++) {
+        const idx = r * eyeCols + c;
+        const uvX = (c + 0.5) / eyeCols;
+        const nxBox = uvX * 2.0 - 1.0;
+        const ax = (uvX - 0.5) * aspect * invUnit;
+
+        tAx[idx] = ax;
+        tAy[idx] = ay;
+        tNx[idx] = ax * invR;
+        tNy[idx] = ay * invR;
+        const r2 = ax * ax + ay * ay;
+        tNz[idx] = r2 < rSphere2 ? Math.sqrt(rSphere2 - r2) * invR : 0.0;
+
+        const tx = ax * 0.97 + ay * 0.20;
+        const ty = -ax * 0.20 + ay * 0.97;
+        tTiltX[idx] = tx;
+        tTiltY[idx] = ty;
+        const abx = Math.abs(tx);
+        tArch[idx] = abx < 1.46 ? Math.pow(Math.max(0, 1.0 - (tx / 1.46) * (tx / 1.46)), 0.74) : 0.0;
+        tPullMask[idx] = smoothstep(1.68, 0.95, abx) * smoothstep(1.55, 0.35, Math.abs(ty));
+        tEdgeFade[idx] = 1.0 - smoothstep(0.84, 0.995, Math.max(Math.abs(nxBox), Math.abs(nyBox)));
+
+        tSkinN[idx] = hashNoise(ax * 7.0, ay * 8.0, 2.4);
+        tLashU[idx] = Math.sin(tx * 24.0 + Math.sin(ty * 15.0) * 2.1) + 0.60 * Math.cos(tx * 43.0 - ty * 10.0);
+        tLashL[idx] = Math.sin(tx * 20.0 - Math.cos(ty * 13.0) * 1.8) + 0.55 * Math.cos(tx * 39.0 + ty * 9.0);
+
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        eyeGrain[idx] = ((seed / 4294967296) - 0.5) * 0.14;
+      }
+    }
+
+    rebuildTitleGrid();
+    rebuildHandsGrid();
+    coverCacheDirty = true;
+  }
+
+  window.addEventListener("resize", resize);
+
+  // Pointer, Smooth Cursor Spotlight & Micro-Dot Particle Trail
+  let pointerPxX = 0, pointerPxY = 0;
+  let smoothCursorX = 0, smoothCursorY = 0, cursorActive = 0;
+  let targetMX = 0.0, targetMY = 0.0;
+  let lastMoveTime = performance.now() * 0.001;
+  let clickPulse = 0.0, glitchPulse = 0.0;
+  let blinkT = -1.0, nextBlink = 4.5;
+
+  const trailParticles = [];
+  let lastTrailSpawn = 0;
+
+  function spawnClickShockwave(px, py, strength) {
+    if (shockwaves.length < 7) {
+      shockwaves.push({
+        nx: (px / Math.max(1, W)) * 2 - 1,
+        ny: (py / Math.max(1, H)) * 2 - 1,
+        rad: 0.02,
+        life: 1.0,
+        str: strength || 0.92,
+      });
+    }
+  }
+
+  // Interactive On-Canvas Overdrive / Rage Slider State
+  let rageSlider = 0.0;       // 0 = AUTO (real telemetry), 0.01..1.0 = manual visual performance + rage overdrive
+  let isDraggingRage = false;
+  let isHoveringRage = false;
+  const rageTrack = { x: 0, y: 0, w: 0, h: 0 };
+
+  function getPanelParallaxOffset() {
+    const pScale = cfg.parallax * S;
+    return [parX * 3.8 * pScale, parY * 2.8 * pScale];
+  }
+
+  function isPointInRageSlider(px, py) {
+    if (!cfg.showTelemetry || zenMix > 0.35 || rageTrack.w <= 10) return false;
+    const [ox, oy] = getPanelParallaxOffset();
+    const lx = px - ox, ly = py - oy;
+    const padX = 14 * S, padY = 16 * S;
+    return lx >= rageTrack.x - padX && lx <= rageTrack.x + rageTrack.w + padX &&
+           ly >= rageTrack.y - padY && ly <= rageTrack.y + rageTrack.h + padY;
+  }
+
+  function updateRageFromPointer(px) {
+    if (rageTrack.w <= 10) return;
+    const [ox] = getPanelParallaxOffset();
+    let v = (px - ox - rageTrack.x) / rageTrack.w;
+    if (v < 0.03) v = 0.0;
+    else if (v > 0.97) v = 1.0;
+    rageSlider = Math.max(0, Math.min(1, v));
+  }
+
+  function updatePointer(clientX, clientY) {
+    pointerPxX = clientX * dprX;
+    pointerPxY = clientY * dprY;
+    cursorActive = 1.0;
+
+    if (isDraggingRage) {
+      updateRageFromPointer(pointerPxX);
+    }
+    isHoveringRage = isPointInRageSlider(pointerPxX, pointerPxY);
+    canvas.style.cursor = (isDraggingRage || isHoveringRage) ? "ew-resize" : "default";
+
+    const eyeCenterX = L.eyeX + L.eyeW * 0.5;
+    const eyeCenterY = L.eyeY + L.eyeH * 0.5;
+    const rangeX = Math.max(240, W * 0.45);
+    const rangeY = Math.max(180, H * 0.45);
+    targetMX = Math.max(-1, Math.min(1, (pointerPxX - eyeCenterX) / rangeX));
+    targetMY = Math.max(-1, Math.min(1, (pointerPxY - eyeCenterY) / rangeY));
+
+    const now = performance.now() * 0.001;
+    lastMoveTime = now;
+
+    if (cfg.mouseTrail && !isDraggingRage && now - lastTrailSpawn > 0.016 && trailParticles.length < 140) {
+      lastTrailSpawn = now;
+      for (let k = 0; k < 2; k++) {
+        trailParticles.push({
+          x: pointerPxX + (Math.random() - 0.5) * 7 * S,
+          y: pointerPxY + (Math.random() - 0.5) * 7 * S,
+          vx: (Math.random() - 0.5) * 20 * S,
+          vy: (-9 - Math.random() * 18) * S,
+          life: 1.0,
+          r: Math.max(0.55, (0.50 + Math.random() * 0.85) * S),
+          white: Math.random() > 0.48,
+        });
+      }
+    }
+  }
+
+  window.addEventListener("mousemove", (e) => updatePointer(e.clientX, e.clientY));
+  window.addEventListener("mousedown", (e) => {
+    updatePointer(e.clientX, e.clientY);
+    if (isPointInRageSlider(pointerPxX, pointerPxY)) {
+      isDraggingRage = true;
+      updateRageFromPointer(pointerPxX);
+      canvas.style.cursor = "ew-resize";
+      return;
+    }
+    blinkT = 0.0;
+    clickPulse = 1.0;
+    glitchPulse = 0.85;
+    spawnClickShockwave(pointerPxX, pointerPxY);
+    if (cfg.mouseTrail && trailParticles.length < 160) {
+      for (let i = 0; i < 20; i++) {
+        const ang = (i / 20) * Math.PI * 2 + (Math.random() - 0.5) * 0.15;
+        const spd = (30 + Math.random() * 52) * S;
+        trailParticles.push({
+          x: pointerPxX, y: pointerPxY,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 1.0,
+          r: Math.max(0.60, (0.55 + Math.random() * 0.90) * S),
+          white: i % 2 === 0,
+        });
+      }
+    }
+  });
+  window.addEventListener("mouseup", () => {
+    isDraggingRage = false;
+    canvas.style.cursor = isHoveringRage ? "ew-resize" : "default";
+  });
+  window.addEventListener("blur", () => { isDraggingRage = false; });
+  window.addEventListener("dblclick", (e) => {
+    updatePointer(e.clientX, e.clientY);
+    if (isPointInRageSlider(pointerPxX, pointerPxY)) {
+      rageSlider = 0.0;
+      isDraggingRage = false;
+      return;
+    }
+    cfg.zenMode = !cfg.zenMode;
+    spawnClickShockwave(pointerPxX || W * 0.5, pointerPxY || H * 0.5, 0.75);
+  });
+  window.addEventListener("touchmove", (e) => {
+    if (e.touches.length > 0) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+  window.addEventListener("touchstart", (e) => {
+    if (e.touches.length > 0) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+    if (isPointInRageSlider(pointerPxX, pointerPxY)) {
+      isDraggingRage = true;
+      updateRageFromPointer(pointerPxX);
+      return;
+    }
+    blinkT = 0.0; clickPulse = 1.0; glitchPulse = 0.80;
+    spawnClickShockwave(pointerPxX, pointerPxY);
+  }, { passive: true });
+  window.addEventListener("touchend", () => { isDraggingRage = false; }, { passive: true });
+
+  // Loop lifecycle & Wallpaper Engine Pause Control
+  let isPaused = false;
+  let rafId = 0;
+  let timerId = 0;
+
+  function stopLoop() {
+    if (timerId) {
+      clearTimeout(timerId);
+      timerId = 0;
+    }
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  }
+
+  function startLoop() {
+    stopLoop();
+    if (isPaused || document.hidden) return;
+    prevTime = performance.now() * 0.001;
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function scheduleNext(elapsedMs) {
+    if (isPaused || document.hidden) return;
+    const fps = Math.max(15, Math.min(120, cfg.targetFps || 60));
+    if (fps >= 60) {
+      rafId = requestAnimationFrame(frame);
+      return;
+    }
+    const interval = 1000 / fps;
+    const wait = Math.max(4, interval - elapsedMs);
+    timerId = setTimeout(() => {
+      timerId = 0;
+      if (!isPaused && !document.hidden) {
+        rafId = requestAnimationFrame(frame);
+      }
+    }, wait);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopLoop();
+    else if (!isPaused) startLoop();
+  });
+
+  // Wallpaper Engine User Properties
+  function parseColorProp(val) {
+    if (!val) return null;
+    const parts = String(val).trim().split(/\s+/).map(Number);
+    if (parts.length >= 3 && !parts.slice(0, 3).some(Number.isNaN)) {
+      return [parts[0], parts[1], parts[2]];
+    }
+    return null;
+  }
+
+  window.wallpaperPropertyListener = {
+    setPaused(paused) {
+      isPaused = Boolean(paused);
+      if (isPaused) stopLoop();
+      else startLoop();
+    },
+    applyUserProperties(props) {
+      let needResize = false, needAtlas = false, needTitle = false, needCover = false, needBackdrop = false;
+
+      if (props.colorpreset !== undefined) { cfg.colorPreset = String(props.colorpreset.value || "custom"); needAtlas = true; needCover = true; needBackdrop = true; }
+      if (props.accentcolor) { const c = parseColorProp(props.accentcolor.value); if (c) { cfg.accent = c; needAtlas = true; needCover = true; needBackdrop = true; } }
+      if (props.labelcolor)  { const c = parseColorProp(props.labelcolor.value);  if (c) cfg.labelColor = c; }
+      if (props.valuecolor)  { const c = parseColorProp(props.valuecolor.value);  if (c) cfg.valueColor = c; }
+
+      if (props.renderstyle !== undefined) { cfg.renderStyle = String(props.renderstyle.value || "1"); needResize = true; }
+      if (props.zoom !== undefined)        { cfg.zoom = Math.max(0.65, Math.min(1.35, Number(props.zoom.value) || 1.0)); needResize = true; }
+      if (props.bgwaves !== undefined)     { cfg.bgWaves = Math.max(0, Math.min(1.2, Number(props.bgwaves.value) || 0)); }
+      if (props.bgstyle !== undefined)     { cfg.bgStyle = String(props.bgstyle.value || "1"); }
+      if (props.hires4k !== undefined)     { cfg.hires4k = Boolean(props.hires4k.value); needResize = true; }
+      if (props.targetfps !== undefined)   { cfg.targetFps = Math.max(24, Math.min(60, Number(props.targetfps.value) || 60)); }
+      if (props.shadowdepth !== undefined) { cfg.shadowDepth = Math.max(0, Math.min(1.5, Number(props.shadowdepth.value))); needBackdrop = true; }
+      if (props.parallax !== undefined)    { cfg.parallax = Math.max(0, Math.min(1.5, Number(props.parallax.value))); }
+
+      if (props.maintext !== undefined)       { cfg.titleText = String(props.maintext.value || "X3LYZE"); needTitle = true; }
+      if (props.titlewaves !== undefined)     { cfg.titleWaves = Boolean(props.titlewaves.value); }
+      if (props.titlewavespeed !== undefined) { cfg.titleWaveSpeed = Math.max(0.1, Math.min(3.0, Number(props.titlewavespeed.value) || 1.0)); }
+      if (props.titleecho !== undefined)      { cfg.titleEcho = Boolean(props.titleecho.value); }
+
+      if (props.host !== undefined)         cfg.host = String(props.host.value ?? "");
+      if (props.os !== undefined)           cfg.os = String(props.os.value ?? "");
+      if (props.architecture !== undefined) cfg.arch = String(props.architecture.value ?? "");
+      if (props.contact !== undefined)      cfg.contact = String(props.contact.value ?? "");
+      if (props.clockmode !== undefined)    cfg.clockMode = String(props.clockmode.value);
+      if (props.datemode !== undefined)     cfg.dateMode = String(props.datemode.value);
+
+      if (props.eyecols !== undefined)       { cfg.eyeCols = Math.max(96, Math.min(240, Math.round(Number(props.eyecols.value) || 196))); needResize = true; }
+      if (props.eyesize !== undefined)       { cfg.eyeSize = Math.max(0.60, Math.min(1.40, Number(props.eyesize.value) || 1.0)); needResize = true; }
+      if (props.mousesens !== undefined)     cfg.mouseSens = Math.max(0.2, Math.min(2.0, Number(props.mousesens.value) || 1.0));
+      if (props.autoblink !== undefined)     cfg.autoBlink = Boolean(props.autoblink.value);
+      if (props.blinkspeed !== undefined)    cfg.blinkSpeed = Math.max(0.15, Math.min(2.5, Number(props.blinkspeed.value) || 0.60));
+      if (props.blinkinterval !== undefined) cfg.blinkInterval = Math.max(1.5, Math.min(25.0, Number(props.blinkinterval.value) || 7.5));
+      if (props.showcorners !== undefined)   { cfg.showCorners = Boolean(props.showcorners.value); needBackdrop = true; }
+      if (props.antiflicker !== undefined)   { cfg.antiFlicker = Boolean(props.antiflicker.value); needAtlas = true; }
+
+      if (props.showhands !== undefined)    cfg.showHands = Boolean(props.showhands.value);
+      if (props.handsoverlap !== undefined) cfg.handsOverlap = Boolean(props.handsoverlap.value);
+      if (props.handspulse !== undefined)   cfg.handsPulse = Boolean(props.handspulse.value);
+
+      if (props.showmedia !== undefined)     { cfg.showMedia = Boolean(props.showmedia.value); needBackdrop = true; }
+      if (props.covermode !== undefined)     { cfg.coverMode = String(props.covermode.value); needCover = true; }
+      if (props.covercols !== undefined)     { cfg.coverCols = Math.max(44, Math.min(140, Math.round(Number(props.covercols.value) || 92))); needCover = true; }
+      if (props.showspectrum !== undefined)  { cfg.showSpectrum = Boolean(props.showspectrum.value); needBackdrop = true; }
+      if (props.showsideeq !== undefined)    cfg.showSideEq = Boolean(props.showsideeq.value);
+      if (props.showticker !== undefined)    cfg.showTicker = Boolean(props.showticker.value);
+      if (props.showtelemetry !== undefined) { cfg.showTelemetry = Boolean(props.showtelemetry.value); needBackdrop = true; }
+      if (props.thermalalert !== undefined)  cfg.thermalAlert = Boolean(props.thermalalert.value);
+      if (props.teststress !== undefined)    cfg.testStress = Boolean(props.teststress.value);
+
+      if (props.audioreactive !== undefined) cfg.audioReactive = Boolean(props.audioreactive.value);
+      if (props.mousetrail !== undefined)    cfg.mouseTrail = Boolean(props.mousetrail.value);
+      if (props.cursorweb !== undefined)     cfg.cursorWeb = Boolean(props.cursorweb.value);
+      if (props.crtscanlines !== undefined)  cfg.crtScanlines = Boolean(props.crtscanlines.value);
+      if (props.panelrunners !== undefined)  cfg.panelRunners = Boolean(props.panelrunners.value);
+      if (props.cursorglow !== undefined)    cfg.cursorGlow = Boolean(props.cursorglow.value);
+      if (props.dotmist !== undefined)       cfg.dotMist = Boolean(props.dotmist.value);
+      if (props.zenmode !== undefined)       cfg.zenMode = Boolean(props.zenmode.value);
+
+      if (needResize) resize();
+      else {
+        if (needAtlas) {
+          buildGlyphAtlas(atlasCW, atlasCH);
+          buildTitleAtlas(titleCW, titleCH);
+          buildBgAtlas(bgGlyphW, bgGlyphH);
+          buildFxSprites();
+          bakeTitleShadow();
+          bakeHandsLayers();
+        }
+        if (needBackdrop) {
+          rebuildBgBackdrop();
+          rebuildPanelBackdrop();
+          buildBgGrid();
+          bakeTitleShadow();
+          bakeHandsLayers();
+        }
+        if (needTitle) rebuildTitleGrid();
+        if (needCover) coverCacheDirty = true;
+      }
+    }
+  };
+
+  // 36-Band Frequency Spectrum Analyzer with AGC & Peak Hold
+  const SPEC_BANDS = 36;
+  const bandEnergy = new Float32Array(SPEC_BANDS);
+  const bandPeaks  = new Float32Array(SPEC_BANDS);
+  let agcMax = 0.12;
+  let audioBass = 0.0, prevBass = 0.0, hasLiveAudio = false, audioSilenceTimer = 99;
+  let specAvgEnergy = 0.12;
+
+  if (window.wallpaperRegisterAudioListener) {
+    window.wallpaperRegisterAudioListener((arr) => {
+      if (isPaused || document.hidden || !arr || arr.length < 16) return;
+      const half = arr.length >> 1;
+      let rawTotal = 0, framePeak = 0;
+
+      for (let b = 0; b < SPEC_BANDS; b++) {
+        const u = b / (SPEC_BANDS - 1);
+        const fIdx = Math.pow(u, 1.45) * Math.min(54, half - 2);
+        const i0 = Math.floor(fIdx);
+        const i1 = Math.min(half - 1, i0 + 1);
+        const frac = fIdx - i0;
+        const lv = (arr[i0] || 0) * (1 - frac) + (arr[i1] || 0) * frac;
+        const rv = (arr[half + i0] || lv) * (1 - frac) + (arr[half + i1] || lv) * frac;
+        const raw = ((lv + rv) * 0.5) * (1.0 + u * 1.65);
+        rawTotal += lv + rv;
+        if (raw > framePeak) framePeak = raw;
+
+        const norm = Math.min(1.0, Math.pow(raw / Math.max(0.035, agcMax), 0.78));
+        bandEnergy[b] = norm > bandEnergy[b]
+          ? (bandEnergy[b] * 0.30 + norm * 0.70)
+          : (bandEnergy[b] * 0.78 + norm * 0.22);
+      }
+
+      if (framePeak > agcMax) agcMax = agcMax * 0.65 + framePeak * 0.35;
+      else agcMax = Math.max(0.04, agcMax * 0.993);
+
+      if (rawTotal > 0.008) {
+        hasLiveAudio = true;
+        audioSilenceTimer = 0;
+      }
+
+      if (cfg.audioReactive) {
+        let bSum = 0;
+        for (let i = 0; i < 5; i++) bSum += (arr[i] || 0) + (arr[half + i] || 0);
+        const bass = Math.min(1.5, (bSum / 6.0) / Math.max(0.08, agcMax));
+        const jump = bass - prevBass;
+        prevBass = bass;
+        audioBass = bass;
+        if (jump > 0.32 && glitchPulse < 0.35) {
+          glitchPulse = Math.min(1.0, jump * 1.35);
+        }
+      } else {
+        audioBass = 0;
+      }
+    });
+  }
+
+  // Media Integration
+  const media = {
+    title: "Awaiting Audio Stream",
+    artist: "System Idle",
+    livePos: 0,
+    duration: 0,
+    playing: false,
+    lastTrackKey: "",
+  };
+
+  function triggerCoverMorph() {
+    coverMorphT = 1.0;
+    coverMorphPts = [];
+    const count = 132;
+    const cx = L.coverX + L.coverW * 0.5;
+    const cy = L.coverY + L.coverH * 0.5;
+    for (let i = 0; i < count; i++) {
+      const lx = Math.random() * L.coverW;
+      const ly = Math.random() * L.coverH;
+      const ang = Math.atan2(L.coverY + ly - cy, L.coverX + lx - cx) + (Math.random() - 0.5) * 0.9;
+      const dist = (18 + Math.random() * 54) * S;
+      coverMorphPts.push({
+        tx: L.coverX + lx,
+        ty: L.coverY + ly,
+        ox: Math.cos(ang) * dist,
+        oy: Math.sin(ang) * dist,
+        swirl: (Math.random() - 0.5) * 2.2,
+        r: Math.max(0.7, (0.7 + Math.random() * 1.3) * S),
+        silver: Math.random() > 0.42,
+      });
+    }
+  }
+
+  if (window.wallpaperRegisterMediaPropertiesListener) {
+    window.wallpaperRegisterMediaPropertiesListener((ev) => {
+      if (!ev) return;
+      const newTitle = (ev.title && ev.title.trim()) ? ev.title.trim() : "No Track Playing";
+      const newArtist = (ev.artist && ev.artist.trim()) ? ev.artist.trim() : ((ev.albumArtist && ev.albumArtist.trim()) ? ev.albumArtist.trim() : "Unknown Artist");
+      const key = `${newTitle}::${newArtist}`;
+      if (key !== media.lastTrackKey) {
+        if (media.lastTrackKey) triggerCoverMorph();
+        media.lastTrackKey = key;
+        media.livePos = 0;
+      }
+      media.title = newTitle;
+      media.artist = newArtist;
+    });
+  }
+
+  if (window.wallpaperRegisterMediaPlaybackListener) {
+    window.wallpaperRegisterMediaPlaybackListener((ev) => {
+      if (!ev) return;
+      media.playing = (ev.state === 1 || (window.wallpaperMediaIntegration && ev.state === window.wallpaperMediaIntegration.PLAYBACK_PLAYING));
+    });
+  }
+
+  if (window.wallpaperRegisterMediaTimelineListener) {
+    window.wallpaperRegisterMediaTimelineListener((ev) => {
+      if (!ev) return;
+      const dur = Math.max(0, Number(ev.duration) || 0);
+      const pos = Math.max(0, Number(ev.position) || 0);
+      if (dur > 0) media.duration = dur;
+      if (pos > 0.5 || media.livePos > media.duration) {
+        media.livePos = pos;
+      }
+    });
+  }
+
+  if (window.wallpaperRegisterMediaThumbnailListener) {
+    window.wallpaperRegisterMediaThumbnailListener((ev) => {
+      if (!ev || !ev.thumbnail || ev.thumbnail.length < 32) {
+        currentThumbImg = null;
+        coverCacheDirty = true;
+        return;
+      }
+      const raw = String(ev.thumbnail).trim();
+      const uri = (raw.startsWith("data:") || raw.startsWith("http") || raw.startsWith("file:"))
+        ? raw
+        : `data:image/png;base64,${raw}`;
+      const img = new Image();
+      img.onload = () => { currentThumbImg = img; coverCacheDirty = true; triggerCoverMorph(); };
+      img.onerror = () => { currentThumbImg = null; coverCacheDirty = true; };
+      img.src = uri;
+    });
+  }
+
+  // Zero-dependency browser-side hardware/OS auto-probe (works immediately before bridge starts!)
+  function probeLocalSystem() {
+    const ua = (typeof navigator !== "undefined" && navigator.userAgent) ? navigator.userAgent : "";
+    const plat = (typeof navigator !== "undefined" && navigator.platform) ? navigator.platform : "";
+    let os = "Desktop OS";
+    if (/Windows NT 10/i.test(ua)) os = "Windows 10/11";
+    else if (/Windows/i.test(ua)) os = "Windows";
+    else if (/Linux/i.test(ua) || /Linux/i.test(plat)) os = "Linux";
+    else if (/Mac/i.test(ua)) os = "macOS";
+
+    const arch = (/arm64|aarch64/i.test(ua + plat)) ? "ARM64" : "x64";
+    const threads = Math.max(2, (typeof navigator !== "undefined" && navigator.hardwareConcurrency) ? navigator.hardwareConcurrency : 8);
+    const cores = Math.max(1, threads >> 1);
+    const ramTotal = (typeof navigator !== "undefined" && navigator.deviceMemory) ? Number(navigator.deviceMemory) : 16.0;
+
+    let gpuName = "Auto-Detect GPU (Standby)";
+    try {
+      const gc = document.createElement("canvas");
+      const gl = gc.getContext("webgl") || gc.getContext("experimental-webgl");
+      if (gl) {
+        const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+        if (dbg) {
+          let raw = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || "").trim();
+          // Clean Chromium ANGLE wrapper: "ANGLE (NVIDIA, NVIDIA GeForce GTX 1660 Direct3D11 ...)"
+          const m = raw.match(/ANGLE\s*\([^,]+,\s*([^,()]+)/i);
+          if (m && m[1]) raw = m[1].replace(/\s*(Direct3D\d+|OpenGL|Vulkan|vs_\d+_\d+|ps_\d+_\d+).*$/i, "").trim();
+          if (raw.length > 3) gpuName = raw;
+        }
+      }
+    } catch (_) {}
+
+    return {
+      sys: { host: "LOCAL.NODE", os, arch },
+      cpuName: `${threads}-Thread Processor (Standby)`,
+      cores, threads,
+      gpuName,
+      ramTotal,
+      rootMount: os.startsWith("Linux") ? "/" : "C:",
+    };
+  }
+  const localProbe = probeLocalSystem();
+
+  // Live Hardware Telemetry Bridge Receiver + Smooth Animated Display State
+  const tele = {
+    live: false,
+    lastMs: 0,
+    bus: "STANDBY // RUN TELEMETRY BRIDGE",
+    sys: { host: localProbe.sys.host, os: localProbe.sys.os, arch: localProbe.sys.arch },
+    cpu: { name: localProbe.cpuName, load: 11.4, peak: 20, avg: 10, cores: localProbe.cores, threads: localProbe.threads, wave: [8,9,11,10,12,14,11,9,10,13,12,10,9,11,15,12,10,9,11,12,11,11] },
+    gpu: { name: localProbe.gpuName, core: 9.5, temp: -1, fan: -1, pwr: -1, clk: -1, vramUsed: 0.0, vramTotal: 0.0, vramPct: 0.0, wave: [7,8,9,8,10,12,9,8,9,11,10,8,9,10,13,11,9,8,9,10,9,9] },
+    ram: { pct: 42.0, used: +(localProbe.ramTotal * 0.42).toFixed(2), total: localProbe.ramTotal },
+    net: { downKBs: 0.0, upKBs: 0.0 },
+    drives: [
+      { mount: localProbe.rootMount, pct: 0.0, free: 0.0, total: 0.0 },
+    ],
+  };
+
+  const dispTele = {
+    cpuLoad: 11.4,
+    gpuCore: 9.5,
+    gpuVram: 0.0,
+    ramPct: 42.0,
+    netDn: 0.0,
+    netUp: 0.0,
+  };
+
+  window.__onX3Telemetry = (data) => {
+    if (!data || !data.cpu) return;
+    tele.lastMs = performance.now();
+    tele.live = true;
+    if (data.sys) tele.sys = data.sys;
+    if (data.bus) tele.bus = String(data.bus);
+    else if (tele.bus.startsWith("STANDBY")) tele.bus = "PCIe // LIVE TELEMETRY";
+    tele.cpu = data.cpu;
+    if (data.gpu) tele.gpu = data.gpu;
+    if (data.ram) tele.ram = data.ram;
+    if (data.net) tele.net = data.net;
+    if (Array.isArray(data.drives) && data.drives.length > 0) tele.drives = data.drives;
+  };
+
+  let teleScript = null;
+  function pollTelemetry() {
+    if (cfg.showTelemetry && !isPaused && !document.hidden && !teleScript) {
+      const s = document.createElement("script");
+      teleScript = s;
+      s.async = true;
+      s.src = `telemetry_live.js?t=${Date.now()}`;
+      let done = false;
+      const cleanup = () => {
+        if (done) return;
+        done = true;
+        if (s.parentNode) s.parentNode.removeChild(s);
+        if (teleScript === s) teleScript = null;
+      };
+      s.onload = cleanup;
+      s.onerror = cleanup;
+      document.head.appendChild(s);
+      setTimeout(cleanup, 900);
+    }
+    setTimeout(pollTelemetry, 1000);
+  }
+  pollTelemetry();
+
+  resize();
+  if (typeof HANDS_DATA_URI === "string" && HANDS_DATA_URI.startsWith("data:image")) {
+    handsImg.src = HANDS_DATA_URI;
+  }
+  smoothCursorX = W * 0.5;
+  smoothCursorY = H * 0.5;
+
+  let yaw = 0, pitch = 0, vyaw = 0, vpitch = 0, pupilScale = 1.0;
+  let prevTime = performance.now() * 0.001;
+  let fpsAccum = 0, fpsFrames = 0, fpsDisplay = 60;
+  let simTick = 0;
+
+  function fmtSec(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = (s / 60) | 0;
+    const r = s % 60;
+    return `${m < 10 ? "0" : ""}${m}:${r < 10 ? "0" : ""}${r}`;
+  }
+
+  function padLeft(str, len) {
+    const s = String(str);
+    return s.length >= len ? s : " ".repeat(len - s.length) + s;
+  }
+
+  function padRight(str, len) {
+    const s = String(str);
+    return s.length >= len ? s.slice(0, len) : s + " ".repeat(len - s.length);
+  }
+
+  function drawCrispText(txt, x, y, fillStyle, shadowOffset) {
+    if (cfg.shadowDepth > 0.1 && shadowOffset) {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.90)";
+      ctx.fillText(txt, x + shadowOffset, y + shadowOffset);
+    }
+    ctx.fillStyle = fillStyle;
+    ctx.fillText(txt, x, y);
+  }
+
+  // Sleek Minimal 4K Panel Overlay: Border Light-Runners + Crisp Hairline Corner Brackets + Live Dot
+  function drawTuiOverlay(x, y, w, h, titleLeft, titleRight, pulse, t, phaseOffset, isLiveDot) {
+    const [cr, cg, cb] = normAccent();
+    const colCnr  = rgbStr(Math.min(1, cr * (0.82 + 0.18 * pulse) + 0.10), (cg + 0.08) * (0.82 + 0.18 * pulse), (cb + 0.10) * (0.82 + 0.18 * pulse));
+    const colHead = rgbStr(Math.min(1, cr * 0.96), cg + 0.12, cb + 0.12);
+    const colSub  = rgbStr(0.72, 0.66, 0.68);
+    const headH   = Math.round(25 * S);
+
+    // 1. Sleek Animated Border Light-Runner
+    if (cfg.panelRunners && !cfg.antiFlicker) {
+      const perim = (w + h) * 2;
+      const segLen = Math.min(w, h) * 0.45;
+      for (let k = 0; k < 2; k++) {
+        const dist = (((t * 105 * S + phaseOffset * perim + k * perim * 0.5) % perim) + perim) % perim;
+        let x1, y1, x2, y2;
+        if (dist < w) {
+          x1 = x + dist; y1 = y + 0.5;
+          x2 = x + Math.min(w, dist + segLen); y2 = y1;
+        } else if (dist < w + h) {
+          const d = dist - w;
+          x1 = x + w - 0.5; y1 = y + d;
+          x2 = x1; y2 = y + Math.min(h, d + segLen);
+        } else if (dist < w * 2 + h) {
+          const d = dist - (w + h);
+          x1 = x + w - d; y1 = y + h - 0.5;
+          x2 = x + Math.max(0, w - d - segLen); y2 = y1;
+        } else {
+          const d = dist - (w * 2 + h);
+          x1 = x + 0.5; y1 = y + h - d;
+          x2 = x1; y2 = y + Math.max(0, h - d - segLen);
+        }
+        const lg = ctx.createLinearGradient(x1, y1, x2, y2);
+        lg.addColorStop(0.0, "rgba(0,0,0,0)");
+        lg.addColorStop(0.72, rgbaStr(cr, cg + 0.10, cb + 0.10, 0.56));
+        lg.addColorStop(1.0, "rgba(255, 232, 236, 0.92)");
+        ctx.strokeStyle = lg;
+        ctx.lineWidth = Math.max(1.5, 2.0 * S);
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+    }
+
+    // 2. Subtle Header Light Sweep
+    if (!cfg.antiFlicker && titleLeft) {
+      const swU = ((t * 0.18 + phaseOffset) % 1.8) - 0.4;
+      if (swU > -0.35 && swU < 1.35) {
+        const sx = x + swU * w;
+        const swW = w * 0.24;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x + 1, y + 1, w - 2, headH);
+        ctx.clip();
+        const sg = ctx.createLinearGradient(sx - swW, y, sx + swW, y);
+        sg.addColorStop(0.0, "rgba(255,255,255,0)");
+        sg.addColorStop(0.5, rgbaStr(cr, cg + 0.22, cb + 0.22, 0.14));
+        sg.addColorStop(1.0, "rgba(255,255,255,0)");
+        ctx.fillStyle = sg;
+        ctx.fillRect(sx - swW, y + 1, swW * 2, headH);
+        ctx.restore();
+      }
+    }
+
+    // 3. Precision 4K Vector Corner Brackets + Micro-Dot Pinpoints (replaces bulky ASCII box corners)
+    const arm = Math.max(6, Math.round(9 * S));
+    ctx.strokeStyle = colCnr;
+    ctx.lineWidth = Math.max(1.4, 1.8 * S);
+    ctx.beginPath();
+    // TL
+    ctx.moveTo(x, y + arm); ctx.lineTo(x, y); ctx.lineTo(x + arm, y);
+    // TR
+    ctx.moveTo(x + w - arm, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + arm);
+    // BL
+    ctx.moveTo(x, y + h - arm); ctx.lineTo(x, y + h); ctx.lineTo(x + arm, y + h);
+    // BR
+    ctx.moveTo(x + w - arm, y + h); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w, y + h - arm);
+    ctx.stroke();
+
+    // Glowing silver-white corner micro-dots (separate subpaths so no diagonal bowtie triangles!)
+    const crR = Math.max(1.2, 1.6 * S);
+    ctx.fillStyle = "rgba(248, 242, 244, 0.88)";
+    const cnrPts = [[x, y], [x + w, y], [x, y + h], [x + w, y + h]];
+    for (let k = 0; k < 4; k++) {
+      ctx.beginPath();
+      ctx.arc(cnrPts[k][0], cnrPts[k][1], crR, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const fSz = Math.max(10, Math.round(13 * S));
+    ctx.font = `bold ${fSz}px ${FONT_MONO}`;
+    ctx.textBaseline = "middle";
+
+    const shOff = Math.max(1, Math.round(1.5 * S));
+    if (titleLeft) {
+      ctx.textAlign = "left";
+      drawCrispText(titleLeft, x + Math.round(12 * S), y + headH * 0.52, colHead, shOff);
+    }
+    if (titleRight) {
+      ctx.textAlign = "right";
+      const rx = x + w - Math.round(12 * S);
+      const ry = y + headH * 0.52;
+      drawCrispText(titleRight, rx, ry, colSub, shOff);
+
+      if (isLiveDot !== undefined) {
+        const badgeW = ctx.measureText(titleRight).width;
+        const dotX = rx - badgeW - Math.round(10 * S);
+        const dotR = Math.max(2.0, 2.8 * S);
+        if (isLiveDot && cfg.shadowDepth > 0.05) {
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          ctx.globalAlpha = (0.35 + 0.45 * pulse) * Math.min(1, cfg.shadowDepth);
+          const gr = dotR * 4.8;
+          ctx.drawImage(glowHotSprite, dotX - gr, ry - gr, gr * 2, gr * 2);
+          ctx.restore();
+        }
+        ctx.fillStyle = isLiveDot
+          ? rgbStr(1.0, 0.45 + 0.25 * pulse, 0.48 + 0.25 * pulse)
+          : rgbStr(cr * 0.42, cg * 0.42, cb * 0.42);
+        ctx.beginPath();
+        ctx.arc(dotX, ry, dotR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  // Ultra-Crisp 4K Micro-Dot Matrix Progress Bar (replaces clunky ASCII brackets)
+  function drawDotProgressBar(x, y, slots, pct, fontSz, cachedCW, glowTip) {
+    const [cr, cg, cb] = normAccent();
+    const clamped = Math.max(0, Math.min(100, pct));
+    const filled = Math.round((clamped / 100) * slots);
+    const cw = cachedCW || fontSz * 0.6;
+    const totalW = (slots + 2) * cw;
+    const midY = y + fontSz * 0.52;
+
+    // Subtle hairline left/right end caps
+    ctx.fillStyle = rgbaStr(cr * 0.65, cg * 0.55, cb * 0.58, 0.72);
+    const capH = Math.max(6, fontSz * 0.72);
+    const capW = Math.max(1.2, 1.5 * S);
+    ctx.fillRect(x + cw * 0.35, midY - capH * 0.5, capW, capH);
+    ctx.fillRect(x + (slots + 1.55) * cw, midY - capH * 0.5, capW, capH);
+
+    // 2-row micro-dot matrix inside each slot for sleek high-detail look!
+    const rowOff = Math.max(1.6, fontSz * 0.17);
+    const rActive = Math.max(1.1, Math.min(cw * 0.28, fontSz * 0.13));
+    const rEmpty  = Math.max(0.7, rActive * 0.62);
+
+    for (let i = 0; i < slots; i++) {
+      const u = i / Math.max(1, slots - 1);
+      const sx = x + (i + 1.5) * cw;
+      if (i < filled) {
+        const isTip = glowTip && (i === filled - 1);
+        if (isTip) {
+          ctx.fillStyle = "rgba(255, 240, 242, 0.98)";
+        } else if (u > 0.78) {
+          ctx.fillStyle = rgbStr(Math.min(1, cr * 0.62 + 0.38), 0.74, 0.78);
+        } else {
+          const k = 0.48 + u * 0.52;
+          ctx.fillStyle = rgbStr(Math.min(1, cr * k), Math.min(1, (cg + 0.03) * k), Math.min(1, (cb + 0.035) * k));
+        }
+        const dotR = isTip ? rActive * 1.25 : rActive;
+        ctx.beginPath();
+        ctx.arc(sx, midY - rowOff, dotR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(sx, midY + rowOff, dotR, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = rgbaStr(cr * 0.32, cg * 0.28, cb * 0.30, 0.45);
+        ctx.beginPath();
+        ctx.arc(sx, midY, rEmpty, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    return totalW;
+  }
+
+  // Ultra-Crisp 4K Micro-Dot Waveform Sparkline
+  function drawDotSparkline(x, y, slots, waveArr, fontSz, cachedCW) {
+    const [cr, cg, cb] = normAccent();
+    const cw = cachedCW || fontSz * 0.6;
+    const totalW = (slots + 2) * cw;
+    const midY = y + fontSz * 0.52;
+    const maxH = fontSz * 0.78;
+
+    ctx.fillStyle = rgbaStr(cr * 0.65, cg * 0.55, cb * 0.58, 0.72);
+    const capW = Math.max(1.2, 1.5 * S);
+    ctx.fillRect(x + cw * 0.35, midY - maxH * 0.5, capW, maxH);
+    ctx.fillRect(x + (slots + 1.55) * cw, midY - maxH * 0.5, capW, maxH);
+
+    const len = waveArr ? waveArr.length : 0;
+    const rDot = Math.max(0.95, Math.min(cw * 0.26, fontSz * 0.11));
+
+    for (let i = 0; i < slots; i++) {
+      const val = len > 0 ? (waveArr[Math.floor((i / slots) * len)] || 0) : 0;
+      const norm = Math.max(0.05, Math.min(1.0, val / 100.0));
+      const vis = Math.min(1.0, Math.pow(norm, 0.62) * 1.15);
+      const sx = x + (i + 1.5) * cw;
+      const dotsH = Math.max(1, Math.min(4, Math.round(vis * 4)));
+      const stepY = maxH / 4.2;
+
+      for (let d = 0; d < dotsH; d++) {
+        const py = midY + maxH * 0.42 - d * stepY;
+        const topDot = (d === dotsH - 1) && vis > 0.55;
+        ctx.fillStyle = topDot
+          ? "rgba(248, 232, 236, 0.94)"
+          : rgbStr(Math.min(1, cr * (0.42 + (d / 4) * 0.58)), (cg + 0.02) * 0.8, (cb + 0.025) * 0.8);
+        ctx.beginPath();
+        ctx.arc(sx, py, rDot, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    return totalW;
+  }
+
+  // =========================================================================
+  // 4K HIGH-CONTRAST CHIAROSCURO MICRO-DOT BACKGROUND ENGINE
+  // (Inspired directly by the user's dark-void radial stipple reference!)
+  // =========================================================================
+  function updateBgWaveField(t) {
+    const g = bgWaveCtx;
+    g.clearRect(0, 0, W, H);
+
+    const strength = cfg.bgWaves;
+    if (strength <= 0.005 || cfg.bgStyle === "3") return;
+
+    const gw = bgGlyphW, gh = bgGlyphH;
+    const total = bgCols * bgRows;
+    const cursorNx = (smoothCursorX / Math.max(1, W)) * 2 - 1;
+    const cursorNy = (smoothCursorY / Math.max(1, H)) * 2 - 1;
+    const hasCursor = cfg.cursorGlow && cursorActive > 0.02;
+    const hasShock = shockwaves.length > 0;
+    const bassLift = (cfg.audioReactive ? audioBass * 0.28 : 0) + loadStress * 0.22;
+    const sweepCenter = ((t * 0.14) % 3.0) - 1.5;
+    const useEclipse = (cfg.bgStyle === "1");
+    const stressTurb = loadStress * 0.55;
+
+    for (let i = 0; i < total; i++) {
+      const mask = bgCellMask[i];
+      if (mask <= 0.01) continue;
+
+      const nx = bgCellNx[i];
+      const ny = bgCellNy[i];
+
+      // 1. Organic Chiaroscuro Domain-Warped Micro-Dot Flow Field (agitates & churns under PC stress!)
+      const turbX = stressTurb > 0.01 ? Math.sin(ny * 7.5 + t * 2.2) * stressTurb * 0.26 : 0;
+      const turbY = stressTurb > 0.01 ? Math.cos(nx * 7.0 - t * 2.0) * stressTurb * 0.22 : 0;
+      const warpX = nx * 2.1 + Math.sin(ny * 2.2 + t * 0.30) * 0.65 + Math.cos((nx - ny) * 1.5 - t * 0.22) * 0.30 + turbX;
+      const warpY = ny * 1.8 + Math.cos(nx * 2.3 - t * 0.25) * 0.58 + Math.sin((nx + ny) * 1.4 + t * 0.19) * 0.25 + turbY;
+
+      const f1 = Math.sin(warpX * 2.2 + t * 0.42) * 0.46
+               + Math.cos(warpY * 2.7 - warpX * 1.1 - t * 0.34) * 0.34
+               + Math.sin((warpX + warpY) * 3.2 + t * 0.48) * 0.20;
+
+      // Dramatic dark negative-space shadow cuts (carving crisp abyssal black bands!)
+      const shadowCut = smoothstep(-0.18, 0.34, Math.sin(warpX * 1.35 - warpY * 1.65 + t * 0.24));
+
+      // Crisp luminous ridge contours
+      const iso = Math.abs(Math.sin(f1 * 3.8 + t * 0.16));
+      const contour = iso < 0.38 ? Math.pow(1.0 - iso / 0.38, 2.0) : 0.0;
+
+      // 2. Monumental Breathing Radial Eclipse Corona (direct homage to reference image!)
+      let eclipse = 0.0;
+      let isSilverFilament = false;
+      if (useEclipse) {
+        const rad = bgCellRad[i];
+        const ang = bgCellAng[i];
+        const ringCenter = 0.72 + Math.sin(t * 0.45) * 0.04 + bassLift * 0.08;
+        const dRing = rad - ringCenter;
+        // Outer radial rays & dark curved eclipse void cuts
+        const ringBand = Math.exp(-(dRing * dRing) / 0.11);
+        const rays = Math.pow(Math.abs(Math.sin(ang * 14.0 + t * 0.18 + Math.sin(rad * 6.0 - t * 0.3) * 0.85)), 3.2) * 0.78
+                   + Math.pow(Math.abs(Math.cos(ang * 26.0 - t * 0.12)), 4.5) * 0.45;
+        // Dramatic dark curved eclipse slice cutting across the corona
+        const darkTrench = smoothstep(0.03, 0.11, Math.abs(rad - (ringCenter - 0.18)));
+        const swirlShadow = smoothstep(-0.22, 0.38, Math.sin(ang * 2.0 + rad * 3.8 - t * 0.22));
+        eclipse = ringBand * (0.20 + rays * 0.92) * darkTrench * (0.25 + 0.75 * swirlShadow);
+        if (rays > 0.62 && eclipse > 0.22) isSilverFilament = true;
+      }
+
+      // 3. Sweeping Diagonal Specular Beam
+      const diag = nx * 0.68 + ny * 0.44 - sweepCenter;
+      const sweep = Math.abs(diag) < 0.32 ? Math.exp(-(diag * diag) * 40.0) : 0.0;
+
+      // 4. Interactive Cursor Spotlight (tight compact micro-dot radius) & Expanding Shockwaves
+      let mouseBoost = 0.0;
+      if (hasCursor) {
+        const dx = nx - cursorNx;
+        const dy = (ny - cursorNy) * (H / Math.max(1, W));
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 0.036) {
+          mouseBoost = Math.exp(-d2 * 95.0) * 0.48 * cursorActive;
+        }
+      }
+
+      let shockBoost = 0.0;
+      if (hasShock) {
+        for (let s = 0; s < shockwaves.length; s++) {
+          const sw = shockwaves[s];
+          const dx = nx - sw.nx;
+          const dy = (ny - sw.ny) * (H / Math.max(1, W));
+          const dr = Math.abs(Math.hypot(dx, dy) - sw.rad);
+          if (dr < 0.09) {
+            shockBoost += (1.0 - dr / 0.09) * sw.life * (sw.str || 0.92);
+          }
+        }
+      }
+
+      // Combine with organic stipple grain edge breakup (just like fragmented edge islands in reference!)
+      const flowEnergy = (contour * 0.72 + Math.max(0, f1) * 0.32) * shadowCut;
+      const rawEnergy = (Math.max(flowEnergy, eclipse * 1.15) + sweep * (0.24 + contour * 0.50 + eclipse * 0.55) + bassLift * (contour * 0.5 + eclipse * 0.6)) * strength + mouseBoost + shockBoost;
+      const val = (rawEnergy + bgCellHash[i] * 0.35 * rawEnergy) * mask;
+
+      // High-contrast dark-void cutoff: drop low values cleanly to pure black!
+      if (val < 0.145) continue;
+
+      const clamped = Math.min(1.0, val);
+      const ci = Math.min(BG_RAMP_LEN - 1, Math.max(1, (clamped * (BG_RAMP_LEN - 1)) | 0));
+
+      let pi;
+      const hotAmt = sweep * 0.65 + mouseBoost * 0.85 + shockBoost;
+      if (hotAmt > 0.38) {
+        const hIdx = Math.min(BG_PAL_HOT - 1, Math.max(0, ((hotAmt * 1.2) * (BG_PAL_HOT - 1)) | 0));
+        pi = BG_PAL_CRIM + BG_PAL_SILVER + hIdx;
+      } else if (isSilverFilament || (clamped > 0.58 && (f1 > 0.35))) {
+        // Stark high-contrast silver-white pinpoints!
+        const sIdx = Math.min(BG_PAL_SILVER - 1, Math.max(1, (clamped * (BG_PAL_SILVER - 1)) | 0));
+        pi = BG_PAL_CRIM + sIdx;
+      } else {
+        // Deep blood crimson to vivid ruby micro-dots
+        pi = Math.min(BG_PAL_CRIM - 1, Math.max(0, (clamped * (BG_PAL_CRIM - 1)) | 0));
+      }
+
+      g.drawImage(bgAtlas, ci * gw, pi * gh, gw, gh, bgCellPx[i], bgCellPy[i], gw, gh);
+    }
+  }
+
+  function drawAnimatedBackground(t, dt, pulse) {
+    // 1. Pre-baked 4K pitch-black obsidian studio atmosphere & ambient glow pools
+    ctx.drawImage(bgBackdropCanvas, 0, 0);
+
+    // 2. Subtle breathing volumetric crimson aura
+    if (cfg.shadowDepth > 0.05 && cfg.bgWaves > 0.005) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const ambAlpha = (0.05 + 0.045 * pulse + (cfg.audioReactive ? audioBass * 0.07 : 0)) * Math.min(1.2, cfg.shadowDepth);
+      ctx.globalAlpha = Math.min(0.24, ambAlpha);
+      const driftX = Math.sin(t * 0.22) * 110 * S;
+      const driftY = Math.cos(t * 0.17) * 65 * S;
+      const rx = 560 * S, ry = 400 * S;
+      ctx.drawImage(glowRedSprite, W * 0.5 + driftX - rx, H * 0.45 + driftY - ry, rx * 2, ry * 2);
+      ctx.restore();
+    }
+
+    if (cfg.bgWaves <= 0.005) return;
+
+    // 3. Flowing 4K Chiaroscuro Micro-Dot Field & Radial Eclipse Corona (smoothly churns faster under load!)
+    if (cfg.bgStyle !== "3") {
+      const updateStride = (cfg.targetFps >= 45 && loadStress < 0.25) ? 2 : 1;
+      if ((bgWaveFrameCounter++ % updateStride) === 0) {
+        updateBgWaveField(bgTime);
+      }
+      ctx.drawImage(bgWaveCanvas, 0, 0);
+    }
+
+    // 4. Parallax Micro-Dot Rain Cascades & Drifting Pinpoint Stardust (accelerates with stress)
+    if (cfg.bgStyle !== "2") {
+      const [cr, cg, cb] = normAccent();
+      const str = Math.min(1.30, cfg.bgWaves * (1.15 + loadStress * 0.25));
+      const spdMul = 1.0 + loadStress * 2.1;
+
+      // Vertical pinpoint micro-dot streams
+      for (let i = 0; i < rainStreams.length; i++) {
+        const st = rainStreams[i];
+        st.y += st.speed * spdMul * dt;
+        const step = Math.round((7 + st.depth * 5) * S);
+        if (st.y - st.len * step > H + 40 * S) {
+          st.y = -Math.random() * 180 * S;
+        }
+
+        const baseR = Math.max(0.75, (0.75 + st.depth * 1.25) * S);
+        for (let k = 0; k < st.len; k++) {
+          const cy = st.y - k * step;
+          if (cy < -step || cy > H + step) continue;
+          const tailFade = 1.0 - k / st.len;
+          const a = tailFade * tailFade * (0.16 + st.depth * 0.48) * str;
+          if (a < 0.03) continue;
+
+          const r = k === 0 ? baseR * 1.35 : baseR * (0.55 + tailFade * 0.5);
+          if (k === 0) {
+            ctx.fillStyle = st.silver
+              ? `rgba(248, 246, 252, ${Math.min(0.92, a * 1.75).toFixed(3)})`
+              : rgbaStr(1.0, 0.72, 0.76, Math.min(0.90, a * 1.75));
+          } else if (st.silver) {
+            ctx.fillStyle = `rgba(210, 214, 224, ${Math.min(0.68, a).toFixed(3)})`;
+          } else {
+            ctx.fillStyle = rgbaStr(cr * 0.94, cg * 0.52, cb * 0.56, Math.min(0.72, a));
+          }
+          ctx.beginPath();
+          ctx.arc(st.x, cy, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Gently drifting luminous micro-dot stardust / crimson embers
+      for (let i = 0; i < dustMotes.length; i++) {
+        const dm = dustMotes[i];
+        dm.y += dm.vy * spdMul * dt;
+        const jitterX = loadStress > 0.12 ? Math.sin(t * 28.0 + dm.phase) * 24 * S * loadStress : 0;
+        dm.x += (dm.vx * spdMul + Math.sin(t * dm.freq + dm.phase) * 14 * S + jitterX) * dt;
+        if (dm.y < -24 * S) {
+          dm.y = H + 18 * S;
+          dm.x = Math.random() * W;
+        }
+        if (dm.x < -18) dm.x = W + 18;
+        else if (dm.x > W + 18) dm.x = -18;
+
+        const tw = 0.42 + 0.58 * Math.sin(t * (2.6 * dm.freq) + dm.phase);
+        const alpha = (0.20 + dm.depth * 0.58) * tw * str;
+        if (alpha < 0.04) continue;
+
+        if (cfg.shadowDepth > 0.2 && dm.depth > 0.70) {
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          ctx.globalAlpha = alpha * 0.34;
+          const gr = 12 * S * dm.depth;
+          ctx.drawImage(dm.silver ? glowSilverSprite : glowHotSprite, dm.x - gr, dm.y - gr, gr * 2, gr * 2);
+          ctx.restore();
+        }
+
+        ctx.fillStyle = dm.silver
+          ? `rgba(244, 246, 252, ${Math.min(0.92, alpha).toFixed(3)})`
+          : rgbaStr(cr, cg + 0.10, cb + 0.12, Math.min(0.90, alpha));
+        ctx.beginPath();
+        ctx.arc(dm.x, dm.y, dm.r * (0.75 + tw * 0.35), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 5. Compact Soft Volumetric Cursor Spotlight
+    if (cfg.cursorGlow && cfg.shadowDepth > 0.05 && cursorActive > 0.01) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = 0.16 * cursorActive * Math.min(1.2, cfg.shadowDepth);
+      const r = (64 + clickPulse * 36) * S;
+      ctx.drawImage(glowRedSprite, smoothCursorX - r, smoothCursorY - r, r * 2, r * 2);
+      ctx.restore();
+    }
+  }
+
+  // =========================================================================
+  // POINT-CLOUD WIREFRAME HANDS WITH PRE-BAKED SOFT SHADOWS & LEVITATION
+  // =========================================================================
+  function drawAsciiHands(cells, t, isUpper) {
+    if (!cfg.showHands || cells.length === 0) return;
+    const cw = atlasCW, ch = atlasCH;
+    const pulse = cfg.handsPulse ? (0.5 + 0.5 * Math.sin(t * 2.1) + audioBass * 0.45) : 0.45;
+    const floatY = cfg.handsPulse
+      ? Math.round(Math.sin(t * 1.45 + (isUpper ? 0 : Math.PI)) * 3.5 * S)
+      : 0;
+
+    const dstX = isUpper ? L.upperHandX : L.lowerHandX;
+    const dstY = isUpper ? L.upperHandY : L.lowerHandY;
+    const shadCanvas = isUpper ? upperHandShadowCanvas : lowerHandShadowCanvas;
+    const fgCanvas = isUpper ? upperHandFgCanvas : lowerHandFgCanvas;
+
+    // Pass 1: Pre-baked Soft Gaussian Drop Shadow with dynamic 3D parallax offset!
+    if (cfg.shadowDepth > 0.05) {
+      const shPx = Math.round(-parX * 5.0 * S * cfg.parallax);
+      const shPy = Math.round(-parY * 3.5 * S * cfg.parallax);
+      ctx.drawImage(shadCanvas, dstX - handCachePad + shPx, dstY + floatY - handCachePad + shPy);
+    }
+
+    // Pass 2: Pulsing Crimson Point-Cloud Echo Aura
+    const echoDX = Math.round((-2.4 - pulse * 1.8) * S);
+    const echoDY = Math.round((1.5 + pulse * 1.3) * S);
+    for (let i = 0; i < cells.length; i++) {
+      const cell = cells[i];
+      const wave = 0.78 + 0.22 * Math.sin(cell.u * 14.0 - cell.v * 9.0 + t * 2.6);
+      const eLum = Math.min(1.0, cell.lum * wave * (0.88 + 0.34 * pulse));
+      if (eLum < 0.12) continue;
+      const ci = Math.min(RAMP_LEN - 1, Math.max(2, (eLum * 18) | 0));
+      const pi = PAL_BASE_ACC + Math.min(PAL_ACC - 1, Math.max(5, (eLum * (PAL_ACC - 1)) | 0));
+      ctx.drawImage(atlasCanvas, ci * cw, pi * ch, cw, ch, cell.px + echoDX, cell.py + floatY + echoDY, cw, ch);
+    }
+
+    // Pass 3: Pre-baked Crisp Silver-Crimson Point-Cloud Foreground (1 fast blit!)
+    ctx.drawImage(fgCanvas, dstX - handCachePad, dstY + floatY - handCachePad);
+  }
+
+  function drawClockInHands(t) {
+    if (cfg.clockMode === "3" && cfg.dateMode === "4") return;
+    const now = new Date();
+    const [cr, cg, cb] = normAccent();
+    const pulse = 0.85 + 0.15 * Math.sin(t * 2.5);
+    const colClock = rgbStr(Math.min(1, cr * 0.96 * pulse + 0.12), (cg + 0.14) * pulse, (cb + 0.16) * pulse);
+    const colSub   = rgbStr(0.70, 0.64, 0.66);
+
+    if (cfg.shadowDepth > 0.05) {
+      const sRx = 185 * S, sRy = 82 * S;
+      ctx.globalAlpha = 0.78 * Math.min(1.2, cfg.shadowDepth);
+      ctx.drawImage(shadowOrbSprite, L.clockCX - sRx, L.clockCY - sRy, sRx * 2, sRy * 2);
+      ctx.globalAlpha = 1.0;
+
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = (0.26 + 0.14 * Math.sin(t * 2.1) + audioBass * 0.16) * Math.min(1.2, cfg.shadowDepth);
+      const gRx = 200 * S, gRy = 95 * S;
+      ctx.drawImage(glowRedSprite, L.clockCX - gRx, L.clockCY - gRy, gRx * 2, gRy * 2);
+      ctx.restore();
+    }
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    const shOff = Math.max(1, Math.round(2.0 * S));
+    const tagSz = Math.max(9, Math.round(11.5 * S));
+    ctx.font = `bold ${tagSz}px ${FONT_MONO}`;
+    drawCrispText("· ·  SYS.TIME  · ·", L.clockCX, L.clockCY - Math.round(37 * S), colSub, shOff);
+
+    if (cfg.clockMode !== "3") {
+      let h = now.getHours();
+      const m = now.getMinutes();
+      const s = now.getSeconds();
+      let suffix = "";
+      if (cfg.clockMode === "1") {
+        suffix = h >= 12 ? " PM" : " AM";
+        h = h % 12 || 12;
+      }
+      const sep = (s % 2 === 0) ? ":" : "·";
+      const timeStr = `${h < 10 && cfg.clockMode === "2" ? "0" : ""}${h}${sep}${m < 10 ? "0" : ""}${m}${suffix}`;
+      const clkSz = Math.max(18, Math.round(43 * S));
+      ctx.font = `bold ${clkSz}px ${FONT_MONO}`;
+
+      if (cfg.shadowDepth > 0.1) {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.94)";
+        ctx.fillText(timeStr, L.clockCX + Math.round(3 * S), L.clockCY - Math.round(2 * S) + Math.round(4 * S));
+        ctx.fillStyle = rgbaStr(cr, cg, cb, 0.30);
+        ctx.fillText(timeStr, L.clockCX - Math.round(1.5 * S), L.clockCY - Math.round(2 * S));
+      }
+      ctx.fillStyle = colClock;
+      ctx.fillText(timeStr, L.clockCX, L.clockCY - Math.round(2 * S));
+
+      // Delicate micro-dot seconds arc indicator directly under time
+      const secDots = 12;
+      const litSec = Math.floor((s / 60) * secDots) + 1;
+      const dotSp = Math.round(9 * S);
+      const startX = L.clockCX - ((secDots - 1) * dotSp) * 0.5;
+      const dotY = L.clockCY + Math.round(21 * S);
+      for (let i = 0; i < secDots; i++) {
+        const active = i < litSec;
+        ctx.fillStyle = active
+          ? (i === litSec - 1 ? "rgba(255, 240, 242, 0.96)" : rgbaStr(cr, cg + 0.12, cb + 0.14, 0.86))
+          : rgbaStr(cr * 0.4, cg * 0.3, cb * 0.3, 0.34);
+        ctx.beginPath();
+        ctx.arc(startX + i * dotSp, dotY, Math.max(1.1, (active ? 1.7 : 1.1) * S), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    if (cfg.dateMode !== "4") {
+      const d = now.getDate(), mo = now.getMonth() + 1, yr = now.getFullYear();
+      let dateStr = `${d < 10 ? "0" : ""}${d}-${mo < 10 ? "0" : ""}${mo}-${yr}`;
+      if (cfg.dateMode === "2") dateStr = `${mo < 10 ? "0" : ""}${mo}-${d < 10 ? "0" : ""}${d}-${yr}`;
+      else if (cfg.dateMode === "3") dateStr = `${yr}-${mo < 10 ? "0" : ""}${mo}-${d < 10 ? "0" : ""}${d}`;
+      const dtSz = Math.max(10, Math.round(15 * S));
+      ctx.font = `bold ${dtSz}px ${FONT_MONO}`;
+      drawCrispText(`·  ${dateStr}  ·`, L.clockCX, L.clockCY + Math.round(37 * S), colSub, shOff);
+    }
+  }
+
+  // =========================================================================
+  // GIANT 3D-SHADOWED POINT-CLOUD TITLE BANNER
+  // =========================================================================
+  function drawTitleBanner(t) {
+    if (titleCells.length === 0) return;
+    const cw = titleCW, ch = titleCH;
+    const spd = cfg.titleWaves ? cfg.titleWaveSpeed : 0.0;
+    const glitchX = (glitchPulse > 0.12 && !cfg.antiFlicker) ? (((Math.sin(t * 95) * 4) | 0) * cw) : 0;
+
+    // Volumetric Crimson Back-Glow
+    if (cfg.shadowDepth > 0.05) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = Math.min(0.46, (0.22 + 0.08 * Math.sin(t * 1.9) + audioBass * 0.18) * cfg.shadowDepth);
+      const gx = L.titleX + L.titleW * 0.5;
+      const gy = L.titleY + L.titleH * 0.52;
+      ctx.drawImage(glowRedSprite, gx - L.titleW * 0.58, gy - L.titleH * 0.85, L.titleW * 1.16, L.titleH * 1.70);
+      ctx.restore();
+    }
+
+    if (cfg.titleEcho) {
+      for (let e = 2; e >= 1; e--) {
+        const yOff = Math.round(e * 3.0 * ch);
+        const minRow = Math.floor(titleRows * 0.56);
+        for (let i = 0; i < titleCells.length; i++) {
+          const tc = titleCells[i];
+          if (tc.r < minRow || ((tc.r + e) % 2 !== 0)) continue;
+          const fade = e === 1 ? 0.44 : 0.24;
+          const ci = Math.max(2, (fade * 16) | 0);
+          const pi = PAL_SHAD + Math.max(2, (fade * (PAL_ACC - 1)) | 0);
+          ctx.drawImage(titleAtlas, ci * cw, pi * ch, cw, ch, L.titleX + tc.c * cw, L.titleY + tc.r * ch + yOff, cw, ch);
+        }
+      }
+    }
+
+    // Pass 1: Pre-baked Soft Gaussian + 3D Extruded Drop Shadow with dynamic parallax shift!
+    if (cfg.shadowDepth > 0.05) {
+      const shPx = Math.round(-parX * 4.5 * S * cfg.parallax);
+      const shPy = Math.round(-parY * 3.2 * S * cfg.parallax);
+      ctx.drawImage(titleShadowCanvas, L.titleX - titleShadowPad + shPx, L.titleY - titleShadowPad + shPy);
+    }
+
+    const sheenPos = ((t * 0.34) % 3.2) - 0.8;
+
+    // Pass 2: High-Contrast Sculpted Chiaroscuro Point-Cloud Letters + Silver Sheen
+    for (let i = 0; i < titleCells.length; i++) {
+      const tc = titleCells[i];
+      const wx = tc.c * 0.055;
+      const wy = tc.r * 0.115;
+      const w1 = Math.sin(wx * 1.9 - t * spd * 2.2 + Math.sin(wy * 2.3 + t * spd * 1.3) * 1.6);
+      const w2 = Math.cos(wx * 3.4 + wy * 2.6 - t * spd * 1.6);
+      const w3 = Math.sin((wx - wy * 1.2) * 4.5 + t * spd * 2.8);
+
+      const dSheen = (tc.nx + tc.ny * 0.25) - sheenPos;
+      const sheen = (!cfg.antiFlicker && Math.abs(dSheen) < 0.16)
+        ? Math.exp(-(dSheen * dSheen) * 145.0) * 0.46
+        : 0.0;
+
+      // Chiaroscuro wave contrast: deeper dark troughs + bright silver-crimson crests
+      let wave = 0.52 + 0.34 * w1 + 0.16 * w2 + 0.08 * w3 + audioBass * 0.28 + sheen;
+      if (tc.edge) wave = Math.max(wave, 0.72 + sheen * 0.5);
+      wave = Math.max(0.16, Math.min(1.0, wave * tc.cov));
+      if (wave < 0.18 && !tc.edge) continue;
+
+      const rowGlitch = (glitchX !== 0 && (tc.r % 4 === 0)) ? glitchX : 0;
+      const ci = Math.min(RAMP_LEN - 1, Math.max(3, (wave * (RAMP_LEN - 1)) | 0));
+      const pi = wave > 0.80
+        ? (PAL_SHAD + PAL_ACC + Math.min(PAL_MIX - 1, ((wave - 0.80) / 0.20 * (PAL_MIX - 1)) | 0))
+        : (PAL_SHAD + Math.min(PAL_ACC - 1, Math.max(3, (wave * (PAL_ACC - 1)) | 0)));
+
+      ctx.drawImage(titleAtlas, ci * cw, pi * ch, cw, ch, L.titleX + tc.c * cw + rowGlitch, L.titleY + tc.r * ch, cw, ch);
+    }
+  }
+
+  function drawIdentityBar(t, pulse) {
+    drawTuiOverlay(L.idBarX, L.idBarY, L.idBarW, L.idBarH, "◈ ROOT@X3LYZE // NODE.IDENTITY", "[ 4K.DOTS ]", pulse, t, 0.05, true);
+
+    const activeC = getActiveColors();
+    const [lr, lg, lb] = activeC.label;
+    const [vr, vg, vb] = activeC.value;
+    const [cr, cg, cb] = normAccent();
+    const colLabel = rgbStr(lr, lg, lb);
+    const colVal   = rgbStr(vr, vg, vb);
+    const colSep   = rgbStr(cr * 0.46, cg * 0.40, cb * 0.42);
+
+    const fSz = Math.max(11, Math.round(16 * S));
+    ctx.font = `bold ${fSz}px ${FONT_MONO}`;
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+
+    function resolveIdentity(val, autoVal) {
+      const s = String(val || "").trim();
+      return (!s || s.toUpperCase() === "AUTO") ? autoVal : s;
+    }
+
+    const cy = L.idBarY + Math.round(L.idBarH * 0.70);
+    const items = [
+      ["Host: ", resolveIdentity(cfg.host, tele.sys.host)],
+      ["OS: ", resolveIdentity(cfg.os, tele.sys.os)],
+      ["Arch: ", resolveIdentity(cfg.arch, tele.sys.arch)],
+      ["Contact: ", cfg.contact + ((Math.floor(t * 2.2) % 2 === 0) ? " ●" : "  ")],
+    ];
+
+    const shOff = Math.max(1, Math.round(1.5 * S));
+    const slotW = (L.idBarW - Math.round(32 * S)) / items.length;
+    for (let i = 0; i < items.length; i++) {
+      const sx = L.idBarX + Math.round(16 * S) + Math.round(i * slotW);
+      if (i > 0) {
+        ctx.fillStyle = colSep;
+        ctx.fillText("· ", sx - Math.round(14 * S), cy);
+      }
+      drawCrispText(items[i][0], sx, cy, colLabel, shOff);
+      const kw = ctx.measureText(items[i][0]).width;
+      const maxValW = Math.max(32, slotW - kw - Math.round(20 * S));
+      let valStr = String(items[i][1] || "");
+      if (ctx.measureText(valStr).width > maxValW) {
+        while (valStr.length > 3 && ctx.measureText(valStr + "…").width > maxValW) {
+          valStr = valStr.slice(0, -1);
+        }
+        valStr += "…";
+      }
+      drawCrispText(valStr, sx + kw, cy, colVal, shOff);
+    }
+  }
+
+  // =========================================================================
+  // 3D SPHERICAL HIGH-CONTRAST MICRO-DOT EYE (TRIBUTE TO REFERENCE IMAGE!)
+  // =========================================================================
+  function drawCrimsonEye(t, lidOpen, threat, pulse) {
+    const [cr, cg, cb] = normAccent();
+
+    if (cfg.shadowDepth > 0.05) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = Math.min(0.42, (0.12 + threat * 0.16 + 0.05 * pulse) * cfg.shadowDepth);
+      const ex = L.eyeX + L.eyeW * 0.5;
+      const ey = L.eyeY + L.eyeH * 0.5;
+      const erx = L.eyeW * 0.62, ery = L.eyeH * 0.56;
+      ctx.drawImage(glowRedSprite, ex - erx, ey - ery, erx * 2, ery * 2);
+      ctx.restore();
+    }
+
+    if (cfg.showCorners) {
+      drawTuiOverlay(L.eyePanelX, L.eyePanelY, L.eyePanelW, L.eyePanelH, null, null, pulse, t, 0.35);
+
+      const colDim = rgbStr(0.62, 0.56, 0.58);
+      const x0 = L.eyePanelX, y1 = L.eyePanelY + L.eyePanelH;
+      const x1 = L.eyePanelX + L.eyePanelW;
+
+      const locked = threat > 0.55;
+      const tagSz = Math.max(9, Math.round(11.5 * S));
+      ctx.font = `bold ${tagSz}px ${FONT_MONO}`;
+      ctx.textBaseline = "bottom";
+      ctx.textAlign = "left";
+      ctx.fillStyle = locked ? rgbStr(1.0, 0.48, 0.50) : colDim;
+      ctx.fillText(locked ? "● TARGET.LOCK" : "○ SCAN.IDLE", x0 + Math.round(14 * S), y1 - Math.round(10 * S));
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = colDim;
+      const yawDeg = (yaw * 57.3) | 0;
+      const pitDeg = (-pitch * 57.3) | 0;
+      ctx.fillText(`[EYE.3D // ${yawDeg >= 0 ? "+" : ""}${yawDeg}°/${pitDeg >= 0 ? "+" : ""}${pitDeg}°]`, x1 - Math.round(14 * S), y1 - Math.round(10 * S));
+    }
+
+    const cw = atlasCW, ch = atlasCH;
+    const offX = L.eyeX + ((L.eyeW - eyeCols * cw) >> 1);
+    const offY = L.eyeY + ((L.eyeH - eyeRows * ch) >> 1);
+
+    rowShift.fill(0);
+    if (!cfg.antiFlicker && glitchPulse > 0.05) {
+      let seed = ((t * 48) | 0) * 2654435761;
+      const count = (6 + glitchPulse * 16) | 0;
+      for (let k = 0; k < count; k++) {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        const rr = 3 + (seed % Math.max(1, eyeRows - 6));
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        rowShift[rr] = (seed % 33) - 16;
+      }
+    }
+
+    const cy = Math.cos(-yaw), sy = Math.sin(-yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const irisOuter = 0.36;
+    const pupilR = 0.145 * pupilScale;
+    const gazeLidShift = pitch * 0.32;
+    const cornerY = gazeLidShift * 0.22;
+    const openFactor = Math.min(1.0, lidOpen / 0.30);
+    const invPupilFactor = (1.0 / Math.max(0.48, pupilScale) - 1.0) * 0.52;
+    const blinkPull = (0.72 - lidOpen) * 0.22;
+    const grainScale = cfg.antiFlicker ? 0.14 : 0.62;
+    const irisAnim = Math.sin(t * (1.4 + loadStress * 3.6)) * (0.12 + loadStress * 0.14);
+    const hasCracks = loadStress > 0.05;
+    const crackReach = pupilR * 0.72 + loadStress * (irisOuter * 0.92);
+    const crackFlicker = 0.72 + 0.28 * Math.sin(t * 29.0 + Math.cos(t * 17.0) * 2.0);
+
+    for (let r = 0; r < eyeRows; r++) {
+      const py = offY + r * ch;
+      const shC = rowShift[r];
+      const rowOff = r * eyeCols;
+      const rowBoost = (shC !== 0 && (r % 3 === 0)) ? glitchPulse * 0.45 : 0.0;
+
+      for (let c = 0; c < eyeCols; c++) {
+        const sc = shC === 0 ? c : (c - shC + eyeCols) % eyeCols;
+        const idx = rowOff + sc;
+        const edgeFade = tEdgeFade[idx];
+        if (edgeFade <= 0.02) continue;
+
+        const ax = tAx[idx], ay = tAy[idx];
+        const tiltX = tTiltX[idx], tiltY = tTiltY[idx];
+        const absTiltX = Math.abs(tiltX);
+        const arch = tArch[idx];
+
+        const midShift = gazeLidShift * 0.40 * arch * openFactor;
+        const skew = tiltX * lidSkewVal * arch;
+        const upperY = cornerY + midShift + skew - lidOpen * 0.92 * arch;
+        const lowerY = cornerY + midShift - skew * 0.65 + lidOpen * 0.80 * arch;
+        const insideLids = (lidOpen > 0.012) && (tiltY > upperY) && (tiltY < lowerY) && (absTiltX < 1.46);
+
+        let outR = 0.0, outG = 0.0, outB = 0.0;
+
+        if (insideLids) {
+          const nx = tNx[idx], ny = tNy[idx], nz = tNz[idx];
+          const x1 = nx * cy + nz * sy;
+          const z1 = -nx * sy + nz * cy;
+          const y2 = ny * cp - z1 * sp;
+          const z2 = ny * sp + z1 * cp;
+
+          const proj = 0.54 / Math.max(0.35, z2 + 0.50);
+          const uIris = 0.50 + x1 * proj;
+          const vIris = 0.50 + y2 * proj;
+          const du = uIris - 0.50, dv = vIris - 0.50;
+          const rad = Math.hypot(du, dv);
+          const ang = Math.atan2(dv, du);
+
+          if (rad >= irisOuter) {
+            // Stark dark limbal trench directly outside iris (signature detail from reference image!)
+            if (rad < irisOuter + 0.024) {
+              outR = 0.0; outG = 0.0; outB = 0.0;
+            } else {
+              const veins = Math.pow(Math.abs(Math.sin(ang * 14.0 + Math.sin(rad * 22.0) * 2.2)), 9.0) * smoothstep(irisOuter, irisOuter + 0.20, rad);
+              const splat = hashNoise(uIris * 22.0, vIris * 22.0, 3.1);
+              const scratch = (Math.abs(Math.sin(vIris * 95.0 + Math.cos(uIris * 12.0))) > 0.96) && (splat > 0.62);
+              if (splat > 0.85 || scratch) {
+                outR = 0.0; outG = 0.0; outB = 0.0;
+              } else {
+                const sh = Math.max(0.18, Math.min(1.0, 0.96 - (rad - irisOuter) * 1.25 - 0.24 * (1.0 - nz)));
+                outR = Math.min(1.0, sh + veins * 0.44);
+                outG = sh * (1.0 - veins * 0.88);
+                outB = sh * (1.0 - veins * 0.90);
+              }
+            }
+          } else if (rad >= pupilR) {
+            const warpZ = smoothstep(irisOuter, 0.06, rad);
+            const radW = rad * (1.0 + warpZ * invPupilFactor);
+            sampleEyeTex(0.50 + Math.cos(ang) * radW, 0.50 + Math.sin(ang) * radW);
+            const refLum = 0.30 * sr + 0.59 * sg + 0.11 * sb;
+
+            // Sculpted dramatic radial iris rays + curved chiaroscuro shadow cuts (reference aesthetic!)
+            const shardRays =
+              Math.pow(Math.abs(Math.sin(ang * 9.0 + 0.35 + irisAnim * 0.35)), 8.0) * 0.90 +
+              Math.pow(Math.abs(Math.cos(ang * 17.0 - 0.8 - irisAnim * 0.28)), 12.0) * 0.78 +
+              Math.pow(Math.abs(Math.sin(ang * 29.0 + rad * 16.0)), 6.0) * 0.52;
+            const shadowSlash = smoothstep(-0.32, 0.24, Math.sin(ang * 3.0 + rad * 7.5 - 0.6));
+
+            const dRim = rad - (irisOuter - 0.055);
+            const rimF = Math.exp(-(dRim * dRim) / 0.0022) * (0.48 + 0.88 * hashNoise(ang * 4.5, rad * 20.0, 1.7));
+            const iWhite = Math.min(1.0, ((refLum > 0.44 ? 0.84 : 0.0) + shardRays * 0.76 + rimF * 0.82) * (0.35 + 0.65 * shadowSlash));
+
+            const iFib = 0.38 + 0.62 * Math.abs(Math.sin(ang * 32.0 + Math.sin(rad * 22.0) * 1.5));
+            const iCrim = Math.min(1.0, (0.50 + 0.54 * sr + 0.40 * iFib) * (0.30 + 0.70 * shadowSlash) * (1.0 + 0.46 * threat));
+
+            outR = Math.min(1.0, Math.max(iCrim * 0.96, iWhite));
+            outG = Math.min(1.0, iWhite * 0.96 + iCrim * 0.10);
+            outB = Math.min(1.0, iWhite * 0.98 + iCrim * 0.12);
+
+            if (rad >= irisOuter - 0.032) {
+              outR *= 0.18; outG *= 0.04; outB *= 0.04;
+            }
+          } else {
+            // Subtle central micro-dot shimmer inside the abyssal black pupil
+            if (rad < 0.036) {
+              const coreDot = (1.0 - rad / 0.036) * 0.34;
+              outR = coreDot; outG = coreDot * 0.94; outB = coreDot * 0.96;
+            }
+          }
+
+          // Jagged glowing shatter cracks inside the black pupil & spiderwebbing across the iris under high load!
+          if (hasCracks && rad < crackReach) {
+            const cVal = evalEyeCrack(rad, ang, crackReach);
+            if (cVal > 0.08) {
+              const cInt = Math.min(1.0, cVal * (0.55 + loadStress * 0.95) * crackFlicker);
+              if (rad < pupilR * 1.04) {
+                // Inside black pupil: razor-sharp bright white-crimson glowing fissures!
+                outR = Math.max(outR, Math.min(1.0, cInt * 1.15));
+                outG = Math.max(outG, Math.min(1.0, cInt * 0.92));
+                outB = Math.max(outB, Math.min(1.0, cInt * 0.96));
+              } else {
+                // Across iris: fractured dark-core cracks with blazing hot highlight edges!
+                if (cVal > 0.62) {
+                  outR = 1.0;
+                  outG = Math.min(1.0, 0.72 + cInt * 0.28);
+                  outB = Math.min(1.0, 0.76 + cInt * 0.24);
+                } else {
+                  outR *= 0.14; outG *= 0.04; outB *= 0.05;
+                }
+              }
+            }
+          }
+
+          // Crisp wet corneal specular glints
+          const s1dx = ax + 0.18 - yaw * 0.45, s1dy = ay + 0.16 - pitch * 0.45;
+          const s2dx = ax - 0.24 - yaw * 0.35, s2dy = ay - 0.12 - pitch * 0.35;
+          const glint = Math.min(1.0,
+            Math.exp(-(s1dx * s1dx + s1dy * s1dy) / 0.0052) +
+            0.88 * Math.exp(-(s2dx * s2dx + s2dy * s2dy) / 0.0022)
+          );
+          outR = Math.min(1.0, outR + glint * 0.98);
+          outG = Math.min(1.0, outG + glint * 0.98);
+          outB = Math.min(1.0, outB + glint * 0.98);
+
+          // Deep dramatic upper-eyelid shadow casting onto the eye sphere
+          const lidSh = smoothstep(0.0, 0.22, tiltY - upperY) * smoothstep(0.0, 0.07, lowerY - tiltY);
+          outR *= 0.18 + 0.82 * lidSh;
+          outG *= 0.10 + 0.90 * lidSh;
+          outB *= 0.10 + 0.90 * lidSh;
+        } else {
+          let inkBlack = false;
+          if (absTiltX < 1.46) {
+            const rimScale = 0.65 + 0.35 * arch;
+            if (Math.abs(tiltY - upperY) < 0.052 * rimScale || Math.abs(tiltY - lowerY) < 0.038 * rimScale) {
+              inkBlack = true;
+            } else if (tiltY <= upperY + 0.05 && tiltY > upperY - 0.42 * (0.35 + 0.65 * arch) && absTiltX < 1.42) {
+              if (tLashU[idx] > 0.26 + (upperY - tiltY) * 1.9) inkBlack = true;
+            } else if (tiltY >= lowerY - 0.04 && tiltY < lowerY + 0.32 * (0.35 + 0.65 * arch) && absTiltX < 1.40) {
+              if (tLashL[idx] > 0.36 + (tiltY - lowerY) * 2.2) inkBlack = true;
+            }
+          }
+          if (!inkBlack) {
+            const midLid = (upperY + lowerY) * 0.5;
+            const pullSign = Math.tanh((tiltY - midLid) * 8.0);
+            sampleEyeTex(
+              Math.max(0.01, Math.min(0.99, 0.50 + ax * 0.34)),
+              Math.max(0.01, Math.min(0.99, 0.50 + ay * 0.45 + blinkPull * pullSign * tPullMask[idx]))
+            );
+            // High-contrast fragmented dark-void island skin shading
+            const skinLum = Math.min(1.0, (0.35 * sr + 0.50 * sg + 0.35 * tSkinN[idx]) * edgeFade);
+            if (skinLum > 0.60) {
+              outR = 0.94 * edgeFade; outG = 0.92 * edgeFade; outB = 0.95 * edgeFade;
+            } else if (skinLum > 0.28) {
+              outR = Math.max(0.32, Math.min(0.86, skinLum * 1.15 * (1.0 + 0.25 * threat))) * edgeFade;
+              outG = skinLum * 0.14 * edgeFade;
+              outB = skinLum * 0.16 * edgeFade;
+            }
+          }
+        }
+
+        if (rowBoost > 0) outR = Math.min(1.0, outR + rowBoost);
+
+        const maxC = Math.max(outR, outG, outB);
+        const density = Math.max(0, Math.min(1, maxC + eyeGrain[idx] * grainScale));
+        if (density <= 0.14) continue;
+
+        const chIdx = (density * (RAMP_LEN - 1)) | 0;
+        if (chIdx === 0) continue;
+
+        let palIdx;
+        if (outG > outR * 0.72) {
+          palIdx = PAL_BASE_GRAY + Math.min(PAL_GRAY - 1, Math.max(0, (maxC * (PAL_GRAY - 1)) | 0));
+        } else if (outG > 0.22 && outR > 0.52) {
+          const mixAmt = Math.min(1, (outG - 0.16) / 0.76);
+          palIdx = PAL_BASE_MIX + Math.min(PAL_MIX - 1, (mixAmt * (PAL_MIX - 1)) | 0);
+        } else {
+          palIdx = PAL_BASE_ACC + Math.min(PAL_ACC - 1, Math.max(0, (outR * (PAL_ACC - 1)) | 0));
+        }
+
+        ctx.drawImage(atlasCanvas, chIdx * cw, palIdx * ch, cw, ch, offX + c * cw, py, cw, ch);
+      }
+    }
+  }
+
+  // Ultra-Detailed 3D Point-Cloud Crimson Eclipse Sphere & Orbiting Rings Fallback Cover
+  function drawProceduralFallbackCover(x, y, w, h, t) {
+    const cw = atlasCW, ch = atlasCH;
+    const cols = Math.max(20, Math.floor(w / cw));
+    const rows = Math.max(16, Math.floor(h / ch));
+    const ox = x + ((w - cols * cw) >> 1);
+    const oy = y + ((h - rows * ch) >> 1);
+    const aspect = (cols * cw) / Math.max(1, rows * ch);
+
+    const rotA = t * 0.75;
+    const cosT = Math.cos(0.45), sinT = Math.sin(0.45);
+    const beatR = 0.62 + audioBass * 0.05;
+
+    for (let r = 0; r < rows; r++) {
+      const dy = ((r + 0.5) / rows - 0.5) * 2.0;
+      for (let c = 0; c < cols; c++) {
+        const dx = ((c + 0.5) / cols - 0.5) * 2.0 * aspect;
+        const rad = Math.hypot(dx, dy);
+
+        const rx = dx * cosT - dy * sinT;
+        const ry = (dx * sinT + dy * cosT) * 3.1;
+        const ringRad = Math.hypot(rx, ry);
+        const onRing = Math.abs(ringRad - 1.06) < 0.13 && (ry > 0 || rad > beatR);
+
+        let val = 0;
+        let silver = false;
+        if (rad < beatR) {
+          const nz = Math.sqrt(Math.max(0, beatR * beatR - rad * rad)) / beatR;
+          const lx = -0.48, ly = -0.44, lz = 0.76;
+          const ndl = Math.max(0, (dx / beatR) * lx + (dy / beatR) * ly + nz * lz);
+          const ang = Math.atan2(dy, dx) + rotA;
+          const rays = 0.5 + 0.5 * Math.sin(ang * 14.0 + Math.sin(rad * 18.0 - t * 2.4));
+          const spec = Math.pow(ndl, 5.5);
+          // High-contrast eclipse crescent shading
+          val = Math.min(1.0, ndl * 0.62 + rays * 0.28 * ndl + spec * 0.85);
+          silver = spec > 0.36 || (ndl > 0.65 && rays > 0.75);
+        }
+        if (onRing) {
+          const ringVal = (1.0 - Math.abs(ringRad - 1.06) / 0.13) * (0.50 + 0.50 * Math.sin(Math.atan2(ry, rx) * 5.0 - t * 2.5));
+          if (ringVal > val) {
+            val = ringVal;
+            silver = ringVal > 0.66;
+          }
+        }
+
+        if (val < 0.16) continue;
+        const ci = Math.min(RAMP_LEN - 1, Math.max(1, (val * (RAMP_LEN - 1)) | 0));
+        const pi = silver
+          ? (PAL_BASE_GRAY + Math.min(PAL_GRAY - 1, Math.max(6, (val * (PAL_GRAY - 1)) | 0)))
+          : (PAL_BASE_ACC + Math.min(PAL_ACC - 1, (val * (PAL_ACC - 1)) | 0));
+        ctx.drawImage(atlasCanvas, ci * cw, pi * ch, cw, ch, ox + c * cw, oy + r * ch, cw, ch);
+      }
+    }
+  }
+
+  function drawMediaPanel(t, pulse) {
+    if (!cfg.showMedia) return;
+    if (coverCacheDirty) rebuildCoverCache();
+
+    const isPlaying = media.playing || hasLiveAudio;
+    drawTuiOverlay(
+      L.mediaX, L.mediaY, L.mediaW, L.mediaH,
+      `◈ /media // ${isPlaying ? "PLAYING" : "STANDBY"}`,
+      cfg.coverMode === "2" ? "[NOIR.DOTS]" : (cfg.coverMode === "1" ? "[CLR.DOTS]" : "[RAW.IMG]"),
+      pulse, t, 0.18, isPlaying
+    );
+
+    const activeC = getActiveColors();
+    const [cr, cg, cb] = normAccent();
+    const [lr, lg, lb] = activeC.label;
+    const [vr, vg, vb] = activeC.value;
+    const colBorder = rgbStr(cr * 0.60, cg * 0.54, cb * 0.56);
+    const colLabel  = rgbStr(lr, lg, lb);
+    const colVal    = rgbStr(vr, vg, vb);
+
+    if (cfg.shadowDepth > 0.05) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = (0.14 + audioBass * 0.22 + specAvgEnergy * 0.12) * Math.min(1.2, cfg.shadowDepth);
+      const cx = L.coverX + L.coverW * 0.5;
+      const cy = L.coverY + L.coverH * 0.5;
+      ctx.drawImage(glowRedSprite, cx - L.coverW * 0.72, cy - L.coverH * 0.78, L.coverW * 1.44, L.coverH * 1.56);
+      ctx.restore();
+    }
+
+    if (cfg.showSideEq) {
+      const cw = atlasCW, ch = atlasCH;
+      const sideW = Math.max(20, L.coverX - L.mediaX - Math.round(24 * S));
+      const nCols = Math.max(5, Math.min(12, Math.floor(sideW / (cw + Math.round(2 * S)))));
+      const nRows = Math.max(12, Math.floor(L.coverH / ch));
+      const stepX = Math.floor(sideW / nCols);
+
+      for (let side = -1; side <= 1; side += 2) {
+        const baseX = side < 0
+          ? (L.coverX - Math.round(10 * S) - stepX)
+          : (L.coverX + L.coverW + Math.round(10 * S));
+
+        for (let i = 0; i < nCols; i++) {
+          const bIdx = Math.min(SPEC_BANDS - 1, i * 3 + (side > 0 ? 1 : 0));
+          const amp = bandEnergy[bIdx];
+          const litRows = Math.max(1, Math.round(amp * nRows));
+          const xPos = side < 0 ? (baseX - i * stepX) : (baseX + i * stepX);
+          const midR = (nRows - 1) * 0.5;
+          const halfSpan = litRows * 0.5;
+
+          for (let r = 0; r < nRows; r++) {
+            const dist = Math.abs(r - midR);
+            if (dist <= halfSpan) {
+              const v = Math.min(1.0, 0.36 + (1.0 - dist / Math.max(1, halfSpan + 0.5)) * 0.64);
+              const ci = Math.min(RAMP_LEN - 1, Math.max(4, (v * (RAMP_LEN - 1)) | 0));
+              const pi = v > 0.84
+                ? (PAL_BASE_GRAY + 13)
+                : (PAL_BASE_ACC + Math.min(PAL_ACC - 1, Math.max(5, (v * (PAL_ACC - 1)) | 0)));
+              ctx.drawImage(atlasCanvas, ci * cw, pi * ch, cw, ch, xPos, L.coverY + r * ch, cw, ch);
+            }
+          }
+        }
+      }
+    }
+
+    if (cfg.shadowDepth > 0.1) {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.78)";
+      ctx.fillRect(L.coverX + Math.round(4 * S), L.coverY + Math.round(5 * S), L.coverW, L.coverH);
+    }
+
+    ctx.fillStyle = "#020001";
+    ctx.fillRect(L.coverX, L.coverY, L.coverW, L.coverH);
+    const coverAlpha = coverMorphT > 0.01 ? (1.0 - coverMorphT * 0.85) : 1.0;
+    if (coverAlpha < 0.99) {
+      ctx.save();
+      ctx.globalAlpha = coverAlpha;
+    }
+    if (currentThumbImg) {
+      ctx.drawImage(coverAsciiCanvas, L.coverX, L.coverY, L.coverW, L.coverH);
+    } else {
+      drawProceduralFallbackCover(L.coverX, L.coverY, L.coverW, L.coverH, t);
+    }
+    if (coverAlpha < 0.99) {
+      ctx.restore();
+    }
+
+    // Track-Change Point-Cloud Dissolve / Morph Swirl!
+    if (coverMorphT > 0.01 && coverMorphPts.length > 0) {
+      const ease = coverMorphT * coverMorphT;
+      const spread = Math.sin(coverMorphT * Math.PI);
+      const rot = coverMorphT * 1.4;
+      for (let i = 0; i < coverMorphPts.length; i++) {
+        const mp = coverMorphPts[i];
+        const ang = rot * mp.swirl;
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        const rx = mp.ox * ca - mp.oy * sa;
+        const ry = mp.ox * sa + mp.oy * ca;
+        const px = mp.tx + rx * spread;
+        const py = mp.ty + ry * spread;
+        const a = Math.min(0.95, spread * 1.15);
+        ctx.fillStyle = mp.silver
+          ? `rgba(248, 246, 252, ${a.toFixed(3)})`
+          : rgbaStr(cr, cg + 0.10, cb + 0.12, a);
+        ctx.beginPath();
+        ctx.arc(px, py, mp.r * (0.55 + ease * 0.65), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    ctx.strokeStyle = colBorder;
+    ctx.lineWidth = Math.max(1, Math.round(1.3 * S));
+    ctx.strokeRect(L.coverX - 0.5, L.coverY - 0.5, L.coverW + 1, L.coverH + 1);
+
+    const padX = L.mediaX + Math.round(16 * S);
+    const innerW = L.mediaW - Math.round(32 * S);
+    const metaSz = Math.max(11, Math.round(15.5 * S));
+    const rowStep = Math.round(23 * S);
+    let my = L.coverY + L.coverH + Math.round(12 * S);
+
+    ctx.font = `bold ${metaSz}px ${FONT_MONO}`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    const charW = ctx.measureText("M").width;
+    const shOff = Math.max(1, Math.round(1.4 * S));
+
+    function drawMetaLine(prefix, val, yPos) {
+      drawCrispText(prefix, padX, yPos, colLabel, shOff);
+      const pw = ctx.measureText(prefix).width;
+      const maxChars = Math.max(4, Math.floor((innerW - pw) / charW));
+      const txt = val.length > maxChars ? (val.slice(0, maxChars - 2) + "..") : val;
+      drawCrispText(txt, padX + pw, yPos, colVal, shOff);
+    }
+
+    drawMetaLine("· Song   : ", media.title, my);
+    my += rowStep;
+    drawMetaLine("· Artist : ", media.artist, my);
+    my += rowStep;
+
+    const timePrefix = "· Time   : ";
+    drawCrispText(timePrefix, padX, my, colLabel, shOff);
+    const tpw = ctx.measureText(timePrefix).width;
+
+    const timeText = media.duration > 0
+      ? ` ${fmtSec(media.livePos)} / ${fmtSec(media.duration)}`
+      : ` ${fmtSec(media.livePos)} / LIVE`;
+    const timeW = ctx.measureText(timeText).width;
+    const barSlots = Math.max(8, Math.floor((innerW - tpw - timeW) / charW) - 2);
+    const pct = media.duration > 0
+      ? (media.livePos / media.duration) * 100
+      : ((Math.sin(t * 2.0) * 0.5 + 0.5) * 100);
+
+    const usedBarW = drawDotProgressBar(padX + tpw, my, barSlots, pct, metaSz, charW, true);
+    drawCrispText(timeText, padX + tpw + usedBarW, my, colVal, shOff);
+  }
+
+  function drawSpectrumPanel(t, pulse) {
+    if (!cfg.showSpectrum) return;
+
+    drawTuiOverlay(
+      L.specX, L.specY, L.specW, L.specH,
+      "◈ FREQ.SPECTRUM // 36-BAND FFT",
+      hasLiveAudio ? "[AGC:ACTIVE]" : "[IDLE.WAVE]",
+      pulse, t, 0.52, hasLiveAudio
+    );
+
+    const [cr, cg, cb] = normAccent();
+    const padX = L.specX + Math.round(16 * S);
+    const innerW = L.specW - Math.round(32 * S);
+    const topY = L.specY + Math.round(34 * S);
+    const reflH = Math.round(18 * S);
+    const botY = L.specY + L.specH - Math.round(24 * S) - reflH;
+    const availH = Math.max(40, botY - topY);
+
+    const cw = atlasCW, ch = atlasCH;
+    const nRows = Math.max(8, Math.floor(availH / ch));
+    const gridBottomY = topY + nRows * ch;
+    const bandStep = innerW / SPEC_BANDS;
+
+    // Soft Crimson Under-Glow pulsing beneath the spectrum
+    if (cfg.shadowDepth > 0.05) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = Math.min(0.42, (0.10 + specAvgEnergy * 0.40 + audioBass * 0.16) * cfg.shadowDepth);
+      const gx = L.specX + L.specW * 0.5;
+      ctx.drawImage(glowRedSprite, gx - innerW * 0.58, gridBottomY - availH * 0.65, innerW * 1.16, availH * 1.05);
+      ctx.restore();
+    }
+
+    // Minimal dark micro-dot grid background
+    ctx.fillStyle = rgbaStr(cr * 0.35, cg * 0.25, cb * 0.28, 0.28);
+    const gR = Math.max(0.7, 0.9 * S);
+    for (let r = 0; r < nRows; r += 4) {
+      const gy = topY + r * ch + (ch >> 1);
+      for (let b = 0; b < SPEC_BANDS; b += 2) {
+        ctx.beginPath();
+        ctx.arc(padX + b * bandStep + bandStep * 0.5, gy, gR, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Horizon baseline hairline
+    ctx.fillStyle = rgbaStr(cr * 0.62, cg * 0.48, cb * 0.50, 0.45);
+    ctx.fillRect(padX, gridBottomY, innerW, Math.max(1, Math.round(1 * S)));
+
+    for (let b = 0; b < SPEC_BANDS; b++) {
+      const bx = Math.round(padX + b * bandStep + (bandStep - cw) * 0.5);
+      const val = bandEnergy[b];
+      const barRows = Math.min(nRows, Math.max(0, Math.round(val * nRows)));
+      const peakRow = Math.min(nRows, Math.max(0, Math.round(bandPeaks[b] * nRows)));
+
+      for (let r = 0; r < barRows; r++) {
+        const py = gridBottomY - (r + 1) * ch;
+        const hFrac = (r + 1) / nRows;
+        const ci = Math.min(RAMP_LEN - 1, Math.max(5, Math.floor((0.34 + hFrac * 0.66) * (RAMP_LEN - 1))));
+        let pi;
+        if (hFrac > 0.78) {
+          pi = PAL_BASE_GRAY + Math.min(PAL_GRAY - 1, Math.floor(8 + ((hFrac - 0.78) / 0.22) * 7));
+        } else {
+          pi = PAL_BASE_ACC + Math.min(PAL_ACC - 1, Math.max(4, Math.floor((0.28 + hFrac * 0.72) * (PAL_ACC - 1))));
+        }
+        ctx.drawImage(atlasCanvas, ci * cw, pi * ch, cw, ch, bx, py, cw, ch);
+      }
+
+      // Luminous Silver-White Pinpoint Peak Hold Cap
+      if (peakRow > barRows && peakRow >= 1) {
+        const capY = gridBottomY - peakRow * ch;
+        const capPal = PAL_BASE_GRAY + (PAL_GRAY - 1);
+        ctx.drawImage(atlasCanvas, (RAMP_LEN - 3) * cw, capPal * ch, cw, ch, bx, capY, cw, ch);
+      }
+
+      // Fading Mirror Reflection of Micro-Dots beneath Horizon
+      if (barRows > 0 && cfg.shadowDepth > 0.1) {
+        const refRows = Math.min(3, barRows);
+        for (let rr = 0; rr < refRows; rr++) {
+          const rY = gridBottomY + Math.round(2 * S) + rr * Math.round(ch * 0.72);
+          const ci = Math.max(2, 8 - rr * 3);
+          const pi = PAL_BASE_ACC + Math.max(1, 5 - rr * 2);
+          ctx.drawImage(atlasCanvas, ci * cw, pi * ch, cw, ch, bx, rY, cw, Math.round(ch * 0.72));
+        }
+      }
+    }
+
+    const fSz = Math.max(9, Math.round(11.5 * S));
+    ctx.font = `bold ${fSz}px ${FONT_MONO}`;
+    ctx.fillStyle = rgbStr(0.62, 0.56, 0.58);
+    ctx.textBaseline = "bottom";
+    const labels = ["32Hz", "125Hz", "500Hz", "2kHz", "8kHz", "16kHz"];
+    for (let i = 0; i < labels.length; i++) {
+      const u = i / (labels.length - 1);
+      ctx.textAlign = i === 0 ? "left" : (i === labels.length - 1 ? "right" : "center");
+      ctx.fillText(labels[i], padX + u * innerW, L.specY + L.specH - Math.round(6 * S));
+    }
+  }
+
+  function drawTelemetryPanel(t, pulse) {
+    if (!cfg.showTelemetry) return;
+
+    const isLive = tele.live && (performance.now() - tele.lastMs < 4500);
+    const hasTemp = tele.gpu.temp >= 0 || rageSlider > 0.01;
+    const hasFan  = tele.gpu.fan >= 0 || rageSlider > 0.01;
+    const hasPwr  = tele.gpu.pwr >= 0 || rageSlider > 0.01;
+    const hasClk  = tele.gpu.clk >= 0 || rageSlider > 0.01;
+    const baseTemp = tele.gpu.temp >= 0 ? tele.gpu.temp : 38;
+    const baseFan  = tele.gpu.fan >= 0 ? tele.gpu.fan : 32;
+    const basePwr  = tele.gpu.pwr >= 0 ? tele.gpu.pwr : 24.0;
+    const baseClk  = tele.gpu.clk >= 0 ? tele.gpu.clk : 850;
+    const visTemp = Math.round(baseTemp + rageSlider * Math.max(0, 84 - baseTemp));
+    const visFan  = Math.round(baseFan + rageSlider * Math.max(0, 96 - baseFan));
+    const visPwr  = basePwr + rageSlider * Math.max(0, 124.0 - basePwr);
+    const visClk  = Math.round(baseClk + rageSlider * Math.max(0, 1935 - baseClk));
+    const isThermalWarn = (cfg.thermalAlert || rageSlider > 0.02) && hasTemp && visTemp >= 74;
+    const isLoadHigh = (cfg.thermalAlert || rageSlider > 0.02) && loadStress > 0.35;
+    const liveTag = tele.bus.includes("LINUX") ? "[LIVE.LINUX]" : (tele.bus.includes("NVML") ? "[LIVE.NVML]" : "[LIVE.SYS]");
+    const badge = rageSlider > 0.72
+      ? "[OVERDRIVE.MAX]"
+      : (isThermalWarn
+        ? "[THERMAL.WARN]"
+        : (isLoadHigh ? "[LOAD.HIGH]" : (isLive ? liveTag : "[SYNC.IDLE]")));
+
+    drawTuiOverlay(
+      L.teleX, L.teleY, L.teleW, L.teleH,
+      "◈ SYS.TELEMETRY // HARDWARE",
+      badge,
+      isLoadHigh ? (0.5 + 0.5 * Math.sin(t * 7.5)) : pulse,
+      t, 0.78, isLive || isLoadHigh
+    );
+
+    if (cfg.thermalAlert && loadStress > 0.08) {
+      const alertA = (0.14 + 0.18 * (0.5 + 0.5 * Math.sin(t * 6.0))) * loadStress;
+      ctx.strokeStyle = rgbaStr(1.0, 0.22, 0.24, alertA);
+      ctx.lineWidth = Math.max(1.5, 2.2 * S);
+      ctx.strokeRect(L.teleX - 1, L.teleY - 1, L.teleW + 2, L.teleH + 2);
+    }
+
+    const activeC = getActiveColors();
+    const [cr, cg, cb] = normAccent();
+    const [lr, lg, lb] = activeC.label;
+    const [vr, vg, vb] = activeC.value;
+
+    const colSec  = rgbStr(Math.min(1, cr * 0.94), cg + 0.10, cb + 0.10);
+    const colRule = rgbaStr(cr * 0.45, cg * 0.36, cb * 0.38, 0.55);
+    const colKey  = rgbStr(lr, lg, lb);
+    const colVal  = rgbStr(vr, vg, vb);
+    const colHot  = rgbStr(0.99, 0.94, 0.96);
+
+    const padX = L.teleX + Math.round(16 * S);
+    const rightX = L.teleX + L.teleW - Math.round(16 * S);
+    const innerW = rightX - padX;
+
+    const secSz = Math.max(10, Math.round(13.5 * S));
+    const rowSz = Math.max(10, Math.round(14.0 * S));
+    const rowH  = Math.round(29 * S);
+    const secGap = Math.round(16 * S);
+    const shOff = Math.max(1, Math.round(1.4 * S));
+
+    ctx.font = `bold ${rowSz}px ${FONT_MONO}`;
+    const charW = ctx.measureText("M").width;
+    const labelColW = Math.round(7 * charW);
+    const barX = padX + labelColW;
+    const barSlots = 18;
+    const statsX = barX + Math.round((barSlots + 3.2) * charW);
+    const cpuSubX = statsX + Math.round(7.2 * charW);
+
+    let y = L.teleY + Math.round(36 * S);
+
+    function drawSectionHeader(title) {
+      ctx.font = `bold ${secSz}px ${FONT_MONO}`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      const secCW = ctx.measureText("M").width;
+      const headTxt = `· ${title} `;
+      const maxHeadChars = Math.max(12, Math.floor((innerW - 20) / secCW));
+      const finalHead = headTxt.length > maxHeadChars ? (headTxt.slice(0, maxHeadChars - 1) + " ") : headTxt;
+      drawCrispText(finalHead, padX, y, colSec, shOff);
+      const hw = ctx.measureText(finalHead).width;
+      // Sleek hairline divider instead of ASCII dashes
+      if (innerW - hw > 8) {
+        ctx.fillStyle = colRule;
+        ctx.fillRect(padX + hw + Math.round(4 * S), y + secSz * 0.5, innerW - hw - Math.round(4 * S), Math.max(1, Math.round(1 * S)));
+      }
+      y += Math.round(24 * S);
+      ctx.font = `bold ${rowSz}px ${FONT_MONO}`;
+    }
+
+    // 1. CPU Section
+    drawSectionHeader(`CPU // ${tele.cpu.name}`);
+
+    drawCrispText("Load", padX, y, colKey, shOff);
+    drawDotProgressBar(barX, y, barSlots, dispTele.cpuLoad, rowSz, charW, true);
+    drawCrispText(`${padLeft(dispTele.cpuLoad.toFixed(1), 5)}%`, statsX, y, colHot, shOff);
+    ctx.fillStyle = colKey;
+    ctx.fillText("Peak ", cpuSubX, y);
+    drawCrispText(`${padLeft(tele.cpu.peak, 2)}%  `, cpuSubX + Math.round(5 * charW), y, colVal, shOff);
+    ctx.fillStyle = colKey;
+    ctx.fillText("Avg ", cpuSubX + Math.round(10 * charW), y);
+    drawCrispText(`${padLeft(tele.cpu.avg, 2)}%`, cpuSubX + Math.round(14 * charW), y, colVal, shOff);
+    y += rowH;
+
+    drawCrispText("Wave", padX, y, colKey, shOff);
+    drawDotSparkline(barX, y, barSlots, tele.cpu.wave, rowSz, charW);
+    drawCrispText(`${tele.cpu.cores} Cores / ${tele.cpu.threads} Threads`, statsX, y, colVal, shOff);
+    y += rowH + secGap;
+
+    // 2. GPU Section
+    drawSectionHeader(`GPU // ${tele.gpu.name}`);
+
+    drawCrispText("Core", padX, y, colKey, shOff);
+    drawDotProgressBar(barX, y, barSlots, dispTele.gpuCore, rowSz, charW, true);
+    drawCrispText(`${padLeft(dispTele.gpuCore.toFixed(1), 5)}%`, statsX, y, colHot, shOff);
+    ctx.fillStyle = colKey;
+    ctx.fillText("Temp ", cpuSubX, y);
+    drawCrispText(hasTemp ? `${padLeft(visTemp, 2)}°C ` : "--°C ", cpuSubX + Math.round(5 * charW), y, (hasTemp && visTemp >= 74) ? colHot : colVal, shOff);
+    ctx.fillStyle = colKey;
+    ctx.fillText("Fan ", cpuSubX + Math.round(10.5 * charW), y);
+    drawCrispText(hasFan ? `${padLeft(visFan, 2)}%` : "--%", cpuSubX + Math.round(14.5 * charW), y, colVal, shOff);
+    y += rowH;
+
+    drawCrispText("Wave", padX, y, colKey, shOff);
+    drawDotSparkline(barX, y, barSlots, tele.gpu.wave, rowSz, charW);
+    ctx.fillStyle = colKey;
+    ctx.fillText("Pwr ", statsX, y);
+    drawCrispText(hasPwr ? `${visPwr.toFixed(1)}W  ` : "--W   ", statsX + Math.round(4 * charW), y, colVal, shOff);
+    ctx.fillStyle = colKey;
+    ctx.fillText("Clk ", statsX + Math.round(11 * charW), y);
+    drawCrispText(hasClk ? `${visClk} MHz` : "-- MHz", statsX + Math.round(15 * charW), y, colVal, shOff);
+    y += rowH;
+
+    drawCrispText("VRAM", padX, y, colKey, shOff);
+    drawDotProgressBar(barX, y, barSlots, dispTele.gpuVram, rowSz, charW, true);
+    drawCrispText(`${padLeft(dispTele.gpuVram.toFixed(1), 5)}%`, statsX, y, colHot, shOff);
+    const vramTxt = tele.gpu.vramTotal > 0.05
+      ? `${tele.gpu.vramUsed.toFixed(2)} / ${tele.gpu.vramTotal.toFixed(2)} GB`
+      : "Shared / Standby";
+    drawCrispText(vramTxt, cpuSubX, y, colVal, shOff);
+    y += rowH + secGap;
+
+    // 3. Memory & Network Section
+    drawSectionHeader("MEMORY & NETWORK");
+
+    drawCrispText("RAM", padX, y, colKey, shOff);
+    drawDotProgressBar(barX, y, barSlots, dispTele.ramPct, rowSz, charW, true);
+    drawCrispText(`${padLeft(dispTele.ramPct.toFixed(1), 5)}%`, statsX, y, colHot, shOff);
+    drawCrispText(`${tele.ram.used.toFixed(2)} / ${tele.ram.total.toFixed(2)} GB`, cpuSubX, y, colVal, shOff);
+    y += rowH;
+
+    function fmtRate(kbs) {
+      return kbs >= 1024 ? `${(kbs / 1024).toFixed(1)} MB/s` : `${kbs.toFixed(1)} KB/s`;
+    }
+    drawCrispText("Net", padX, y, colKey, shOff);
+    const dnTxt = `dn ${padLeft(fmtRate(dispTele.netDn), 9)} `;
+    drawCrispText(dnTxt, barX, y, colVal, shOff);
+    const dnW = ctx.measureText(dnTxt).width;
+    const netBarW = drawDotProgressBar(barX + dnW, y, 5, Math.min(100, Math.log10(1 + dispTele.netDn) * 28), rowSz, charW, false);
+
+    const upX = barX + dnW + netBarW + Math.round(1.5 * charW);
+    const upTxt = `up ${padLeft(fmtRate(dispTele.netUp), 9)} `;
+    drawCrispText(upTxt, upX, y, colVal, shOff);
+    drawDotProgressBar(upX + ctx.measureText(upTxt).width, y, 5, Math.min(100, Math.log10(1 + dispTele.netUp) * 28), rowSz, charW, false);
+    y += rowH + secGap;
+
+    // 4. Storage Drives Section
+    drawSectionHeader("STORAGE DRIVES");
+
+    const maxDrives = Math.min(5, tele.drives.length);
+    const sliderSectionY = L.teleY + L.teleH - Math.round(76 * S);
+    for (let i = 0; i < maxDrives; i++) {
+      if (y + rowH > sliderSectionY - Math.round(4 * S)) break;
+      const drv = tele.drives[i];
+      drawCrispText(padRight(drv.mount, 5), padX, y, colKey, shOff);
+      drawDotProgressBar(barX, y, barSlots, drv.pct, rowSz, charW, false);
+      drawCrispText(`${padLeft(drv.pct.toFixed(1), 5)}%`, statsX, y, drv.pct >= 80 ? colHot : colVal, shOff);
+      const drvTxt = drv.total > 0.05
+        ? `${padLeft(drv.free.toFixed(1), 5)} GB free / ${drv.total.toFixed(1)} GB`
+        : "Awaiting Telemetry Bridge";
+      drawCrispText(drvTxt, cpuSubX, y, colVal, shOff);
+      y += rowH;
+    }
+
+    // 5. Interactive Draggable OVERDRIVE // RAGE Slider (tucked cleanly above footer!)
+    y = sliderSectionY;
+    drawSectionHeader("OVERDRIVE // VISUAL RAGE");
+
+    const sRowY = y + Math.round(2 * S);
+    const sMidY = sRowY + rowSz * 0.52;
+    drawCrispText("Rage", padX, sRowY, rageSlider > 0.02 ? colHot : colKey, shOff);
+
+    const valBoxW = Math.round(9.5 * charW);
+    const trkX = barX;
+    const trkW = Math.max(80 * S, rightX - valBoxW - trkX);
+    const trkH = Math.round(16 * S);
+    rageTrack.x = trkX;
+    rageTrack.y = sMidY - trkH * 0.5;
+    rageTrack.w = trkW;
+    rageTrack.h = trkH;
+
+    // Subtle hairline track guide + left/right end caps
+    ctx.fillStyle = rgbaStr(cr * 0.45, cg * 0.35, cb * 0.38, 0.38);
+    ctx.fillRect(trkX, sMidY - Math.max(0.8, 0.8 * S), trkW, Math.max(1.2, 1.4 * S));
+    const capH = Math.max(7, rowSz * 0.68);
+    ctx.fillStyle = rgbaStr(cr * 0.72, cg * 0.55, cb * 0.58, 0.78);
+    ctx.fillRect(trkX - Math.round(2 * S), sMidY - capH * 0.5, Math.max(1.4, 1.6 * S), capH);
+    ctx.fillRect(trkX + trkW + Math.round(1 * S), sMidY - capH * 0.5, Math.max(1.4, 1.6 * S), capH);
+
+    // Fine 2-row micro-dot slider track fill
+    const nDots = 28;
+    const litDots = Math.round(rageSlider * nDots);
+    const rowOff = Math.max(1.8, 2.4 * S);
+    const rDotOn  = Math.max(1.1, 1.55 * S);
+    const rDotOff = Math.max(0.7, 0.95 * S);
+
+    for (let i = 0; i < nDots; i++) {
+      const u = (i + 0.5) / nDots;
+      const dx = trkX + u * trkW;
+      if (i < litDots) {
+        const hot = u > 0.62;
+        ctx.fillStyle = hot
+          ? rgbStr(1.0, 0.30 + (1 - u) * 0.65, 0.32 + (1 - u) * 0.65)
+          : rgbStr(Math.min(1, cr * (0.60 + u * 0.45)), Math.min(1, (cg + 0.08) * (0.60 + u * 0.45)), Math.min(1, (cb + 0.10) * (0.60 + u * 0.45)));
+        ctx.beginPath();
+        ctx.arc(dx, sMidY - rowOff, rDotOn, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(dx, sMidY + rowOff, rDotOn, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = rgbaStr(cr * 0.34, cg * 0.30, cb * 0.32, isHoveringRage ? 0.62 : 0.40);
+        ctx.beginPath();
+        ctx.arc(dx, sMidY, rDotOff, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Tactile Luminous Thumb Handle
+    const thumbX = trkX + rageSlider * trkW;
+    const thumbR = Math.max(4.0, (isDraggingRage ? 6.2 : (isHoveringRage ? 5.4 : 4.5)) * S);
+    if (cfg.shadowDepth > 0.05 && (rageSlider > 0.02 || isHoveringRage || isDraggingRage)) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = 0.42 + rageSlider * 0.36;
+      const gr = thumbR * 3.8;
+      ctx.drawImage(rageSlider > 0.5 ? glowHotSprite : glowSilverSprite, thumbX - gr, sMidY - gr, gr * 2, gr * 2);
+      ctx.restore();
+    }
+    ctx.fillStyle = "#040102";
+    ctx.beginPath();
+    ctx.arc(thumbX, sMidY, thumbR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = (isDraggingRage || rageSlider > 0.55)
+      ? "rgba(255, 240, 244, 0.98)"
+      : rgbStr(Math.min(1, cr + 0.25), Math.min(1, cg + 0.25), Math.min(1, cb + 0.28));
+    ctx.lineWidth = Math.max(1.5, 1.8 * S);
+    ctx.stroke();
+
+    ctx.fillStyle = rageSlider > 0.6 ? "rgba(255, 110, 118, 0.98)" : "rgba(248, 246, 252, 0.95)";
+    ctx.beginPath();
+    ctx.arc(thumbX, sMidY, thumbR * 0.42, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Right status label: AUTO / XX% / MAX!
+    ctx.font = `bold ${rowSz}px ${FONT_MONO}`;
+    ctx.textAlign = "right";
+    ctx.textBaseline = "top";
+    const rageTxt = rageSlider <= 0.01
+      ? "[AUTO]"
+      : (rageSlider >= 0.99 ? "100% MAX" : `${Math.round(rageSlider * 100)}%`);
+    drawCrispText(rageTxt, rightX, sRowY, rageSlider > 0.5 ? colHot : colVal, shOff);
+
+    const footSz = Math.max(9, Math.round(11.5 * S));
+    ctx.font = `bold ${footSz}px ${FONT_MONO}`;
+    ctx.fillStyle = rgbStr(0.58, 0.52, 0.54);
+    ctx.textBaseline = "bottom";
+    ctx.textAlign = "left";
+    ctx.fillText(`BUS: ${isLive ? tele.bus : "STANDBY // RUN BRIDGE"}`, padX, L.teleY + L.teleH - Math.round(6 * S));
+    ctx.textAlign = "right";
+    ctx.fillText(isLive ? "POLL: 1000ms [OK]" : "POLL: STANDBY", rightX, L.teleY + L.teleH - Math.round(6 * S));
+  }
+
+  function drawBottomBar(t) {
+    if (!cfg.showTicker) return;
+    const [cr, cg, cb] = normAccent();
+    const colTxt = rgbStr(0.62, 0.58, 0.60);
+    const colSep = rgbStr(cr * 0.62, cg * 0.50, cb * 0.52);
+
+    const barH = Math.round(30 * S);
+    const barY = L.botY - (barH >> 1);
+    const barW = (L.col3X + L.col3W - L.col1X) + Math.round(16 * S);
+    ctx.fillStyle = "rgba(2, 0, 1, 0.72)";
+    ctx.fillRect(L.col1X - Math.round(8 * S), barY, barW, barH);
+    ctx.fillStyle = rgbaStr(cr, cg, cb, 0.24);
+    ctx.fillRect(L.col1X - Math.round(8 * S), barY, barW, Math.max(1, Math.round(1 * S)));
+
+    // Animated micro-dot orbital ring spinner instead of ASCII slash spinner!
+    const spinCX = L.col1X + Math.round(10 * S);
+    const spinR = Math.round(6.5 * S);
+    for (let k = 0; k < 6; k++) {
+      const a = t * 3.2 + (k / 6) * Math.PI * 2;
+      const sx = spinCX + Math.cos(a) * spinR;
+      const sy = L.botY + Math.sin(a) * spinR;
+      const bright = k === 0;
+      ctx.fillStyle = bright
+        ? "rgba(255, 240, 242, 0.96)"
+        : rgbaStr(cr, cg + 0.08, cb + 0.10, 0.35 + (k / 6) * 0.55);
+      ctx.beginPath();
+      ctx.arc(sx, sy, Math.max(1.0, (bright ? 1.8 : 1.2) * S), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const fontSz = Math.max(11, Math.round(15 * S));
+    ctx.font = `bold ${fontSz}px ${FONT_MONO}`;
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
+    const shOff = Math.max(1, Math.round(1.4 * S));
+
+    const clipX = L.col1X + Math.round(28 * S);
+    const clipW = Math.max(60, L.col1W - Math.round(28 * S));
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(clipX, L.botY - fontSz, clipW, fontSz * 2);
+    ctx.clip();
+
+    const unit = `${media.title}  —  ${media.artist}     · · ·     `;
+    const unitW = Math.max(40, ctx.measureText(unit).width);
+    const scroll = (t * 44 * S) % unitW;
+
+    for (let x = clipX - scroll; x < clipX + clipW + unitW; x += unitW) {
+      drawCrispText(unit, x, L.botY, colTxt, shOff);
+    }
+    ctx.restore();
+
+    const ruleSz = Math.max(9, Math.round(12.2 * S));
+    ctx.font = `bold ${ruleSz}px ${FONT_MONO}`;
+    const isLive = tele.live && (performance.now() - tele.lastMs < 4500);
+    const resTag = W >= 3600 ? "4K" : (W >= 2400 ? "QHD" : "FHD");
+    const modeTag = cfg.renderStyle === "3" ? "ASCII" : (cfg.renderStyle === "2" ? "STIPPLE" : "POINT.CLOUD");
+    const statusStr = `· [ ${resTag}.${modeTag} : ${fpsDisplay} FPS // TELEMETRY : ${isLive ? "LIVE" : "IDLE"} // FFT : 36-BAND ]`;
+    drawCrispText(statusStr, L.col2X, L.botY, colSep, shOff);
+    const sw = ctx.measureText(statusStr).width;
+    const totalRightW = (L.col3X + L.col3W) - L.col2X;
+    if (totalRightW - sw > 16) {
+      ctx.fillStyle = rgbaStr(cr * 0.55, cg * 0.42, cb * 0.44, 0.45);
+      ctx.fillRect(L.col2X + sw + Math.round(8 * S), L.botY, totalRightW - sw - Math.round(8 * S), Math.max(1, Math.round(1 * S)));
+    }
+  }
+
+  // Silky Micro-Dot Particle Cursor Trail
+  function drawMouseTrail(dt) {
+    if (trailParticles.length === 0) return;
+    const [cr, cg, cb] = normAccent();
+
+    for (let i = trailParticles.length - 1; i >= 0; i--) {
+      const p = trailParticles[i];
+      p.life -= dt * 1.75;
+      if (p.life <= 0) {
+        trailParticles.splice(i, 1);
+        continue;
+      }
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= 0.95;
+      p.vy *= 0.95;
+      const a = p.life * p.life;
+
+      if (cfg.shadowDepth > 0.2 && p.life > 0.45) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = a * 0.28;
+        const gr = 6.5 * S;
+        ctx.drawImage(p.white ? glowSilverSprite : glowHotSprite, p.x - gr, p.y - gr, gr * 2, gr * 2);
+        ctx.restore();
+      }
+
+      ctx.fillStyle = p.white
+        ? `rgba(248, 246, 252, ${(a * 0.92).toFixed(3)})`
+        : rgbaStr(cr, cg + 0.08, cb + 0.10, a * 0.94);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * (0.4 + p.life * 0.65), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Ethereal Micro-Dot Mist drifting around the 3D Eye & Wireframe Hands
+  function drawDotMist(t) {
+    if (!cfg.dotMist || mistPts.length === 0) return;
+    const [cr, cg, cb] = normAccent();
+    const eyeCX = L.eyeX + L.eyeW * 0.5;
+    const eyeCY = L.eyeY + L.eyeH * 0.5;
+    const eyeRX = L.eyeW * 0.44;
+    const eyeRY = L.eyeH * 0.44;
+
+    for (let i = 0; i < mistPts.length; i++) {
+      const m = mistPts[i];
+      const ang = m.ang + t * m.orbitSpd;
+      const sway = Math.sin(t * 0.55 + m.phase) * m.driftR;
+      let mx, my;
+      if (m.zone === 0) {
+        mx = eyeCX + Math.cos(ang) * (eyeRX * m.spread + sway);
+        my = eyeCY + Math.sin(ang) * (eyeRY * m.spread + sway * 0.7);
+      } else {
+        mx = L.clockCX + Math.cos(ang) * (170 * S * m.spread + sway);
+        my = L.clockCY + Math.sin(ang) * (105 * S * m.spread + sway * 0.6);
+      }
+      const breathe = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 1.3 + m.phase));
+      const a = (0.10 + 0.24 * breathe + loadStress * 0.12) * Math.min(1.1, cfg.shadowDepth + 0.35);
+      if (a < 0.03) continue;
+
+      ctx.fillStyle = m.silver
+        ? `rgba(232, 236, 246, ${a.toFixed(3)})`
+        : rgbaStr(cr, cg + 0.08, cb + 0.10, a);
+      ctx.beginPath();
+      ctx.arc(mx, my, m.r * (0.75 + breathe * 0.45), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Sleek Compact Constellation / Neural Micro-Web around Cursor
+  function drawCursorWeb() {
+    if (!cfg.cursorWeb || cursorActive <= 0.04) return;
+    const [cr, cg, cb] = normAccent();
+    const maxR = 92 * S;
+    const maxR2 = maxR * maxR;
+    const linkD = 66 * S;
+    const linkD2 = linkD * linkD;
+
+    const nodes = [];
+    // Gather compact set of nearby points (cursor center + nearby dust motes + trail pinpoints)
+    nodes.push({ x: smoothCursorX, y: smoothCursorY, d2: 0 });
+
+    for (let i = 0; i < dustMotes.length && nodes.length < 22; i++) {
+      const dm = dustMotes[i];
+      const dx = dm.x - smoothCursorX, dy = dm.y - smoothCursorY;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < maxR2) nodes.push({ x: dm.x, y: dm.y, d2 });
+    }
+    for (let i = trailParticles.length - 1; i >= 0 && nodes.length < 26; i--) {
+      const tp = trailParticles[i];
+      const dx = tp.x - smoothCursorX, dy = tp.y - smoothCursorY;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < maxR2) nodes.push({ x: tp.x, y: tp.y, d2 });
+    }
+    if (nodes.length < 2) return;
+
+    ctx.lineWidth = Math.max(0.55, 0.75 * S);
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      for (let j = i + 1; j < nodes.length; j++) {
+        const b = nodes[j];
+        const dx = a.x - b.x, dy = a.y - b.y;
+        const dist2 = dx * dx + dy * dy;
+        if (dist2 > linkD2 || dist2 < 4) continue;
+        const distFade = 1.0 - Math.sqrt(dist2) / linkD;
+        const radFade = 1.0 - Math.sqrt(Math.max(a.d2, b.d2)) / maxR;
+        const alpha = distFade * radFade * 0.34 * cursorActive;
+        if (alpha < 0.025) continue;
+
+        ctx.strokeStyle = (i === 0)
+          ? rgbaStr(Math.min(1, cr * 0.6 + 0.4), Math.min(1, cg + 0.55), Math.min(1, cb + 0.58), alpha * 1.25)
+          : rgbaStr(cr, cg + 0.14, cb + 0.18, alpha);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+    }
+  }
+
+  function drawPostAtmosphere() {
+    if (!cfg.crtScanlines || !scanlinePattern) return;
+    ctx.fillStyle = scanlinePattern;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // =========================================================================
+  // MAIN 4K ANIMATION LOOP
+  // =========================================================================
+  function frame(nowMs) {
+    rafId = 0;
+    if (isPaused || document.hidden) return;
+
+    const frameStart = performance.now();
+    const t = nowMs * 0.001;
+    const realDt = Math.min(0.25, Math.max(0.001, t - prevTime));
+    const dt = Math.min(0.05, realDt);
+    prevTime = t;
+
+    fpsAccum += realDt;
+    fpsFrames++;
+    if (fpsAccum >= 0.5) {
+      fpsDisplay = Math.round(fpsFrames / fpsAccum);
+      fpsAccum = 0;
+      fpsFrames = 0;
+    }
+
+    smoothCursorX += (pointerPxX - smoothCursorX) * Math.min(1, dt * 11.0);
+    smoothCursorY += (pointerPxY - smoothCursorY) * Math.min(1, dt * 11.0);
+    if (t - lastMoveTime > 4.0) {
+      cursorActive = Math.max(0, cursorActive - dt * 0.45);
+    }
+
+    // Smooth 3D Parallax coordinates (-1..+1)
+    const desParX = cursorActive > 0.02 ? ((smoothCursorX / Math.max(1, W)) * 2 - 1) : (Math.sin(t * 0.28) * 0.25);
+    const desParY = cursorActive > 0.02 ? ((smoothCursorY / Math.max(1, H)) * 2 - 1) : (Math.cos(t * 0.22) * 0.18);
+    parX += (desParX - parX) * Math.min(1, dt * 4.5);
+    parY += (desParY - parY) * Math.min(1, dt * 4.5);
+
+    // Smooth Zen Mode transition (double-click anywhere or toggle in settings)
+    const desZen = cfg.zenMode ? 1.0 : 0.0;
+    zenMix += (desZen - zenMix) * Math.min(1, dt * 5.2);
+    if (Math.abs(desZen - zenMix) < 0.003) zenMix = desZen;
+
+    // Cover Point-Cloud Morph countdown & Audio Ripple cooldown
+    if (coverMorphT > 0) coverMorphT = Math.max(0, coverMorphT - dt * 0.90);
+    if (audioRippleCooldown > 0) audioRippleCooldown = Math.max(0, audioRippleCooldown - realDt);
+
+    for (let i = shockwaves.length - 1; i >= 0; i--) {
+      const sw = shockwaves[i];
+      sw.rad += dt * 1.15;
+      sw.life -= dt * 0.92;
+      if (sw.life <= 0) shockwaves.splice(i, 1);
+    }
+
+    audioSilenceTimer += realDt;
+    if (audioSilenceTimer > 1.2) hasLiveAudio = false;
+    if ((media.playing || hasLiveAudio) && media.duration > 0) {
+      media.livePos = Math.min(media.duration, media.livePos + realDt);
+    } else if (media.playing || hasLiveAudio) {
+      media.livePos += realDt;
+    }
+
+    let sumE = 0;
+    for (let b = 0; b < SPEC_BANDS; b++) {
+      if (!hasLiveAudio) {
+        const u = b / (SPEC_BANDS - 1);
+        const idle = 0.12 + 0.09 * Math.sin(u * 7.5 - t * 2.4) + 0.06 * Math.cos(u * 14.0 + t * 1.7) + 0.04 * Math.sin(u * 21.0 - t * 3.1);
+        bandEnergy[b] = bandEnergy[b] * 0.88 + Math.max(0.04, idle) * 0.12;
+      }
+      sumE += bandEnergy[b];
+      if (bandEnergy[b] >= bandPeaks[b]) {
+        bandPeaks[b] = bandEnergy[b];
+      } else {
+        bandPeaks[b] = Math.max(0, bandPeaks[b] - realDt * 0.42);
+      }
+    }
+    specAvgEnergy = sumE / SPEC_BANDS;
+
+    if (!tele.live || (nowMs - tele.lastMs > 4500)) {
+      simTick += realDt;
+      if (simTick > 0.8) {
+        simTick = 0;
+        const cl = 9.0 + 4.5 * Math.sin(t * 0.7) + 2.5 * Math.cos(t * 1.9);
+        const gl = 8.5 + 3.5 * Math.cos(t * 0.6) + 2.0 * Math.sin(t * 1.5);
+        tele.cpu.load = Math.max(2, cl);
+        tele.cpu.wave.shift(); tele.cpu.wave.push(tele.cpu.load);
+        tele.gpu.core = Math.max(2, gl);
+        tele.gpu.wave.shift(); tele.gpu.wave.push(tele.gpu.core);
+      }
+    }
+    const lerpK = Math.min(1, dt * 6.5);
+    const targetCpu = Math.min(100, tele.cpu.load + (100 - tele.cpu.load) * rageSlider);
+    const targetGpu = Math.min(100, tele.gpu.core + (100 - tele.gpu.core) * rageSlider);
+    const targetVram = Math.min(100, tele.gpu.vramPct + (96 - tele.gpu.vramPct) * rageSlider * 0.65);
+    dispTele.cpuLoad += (targetCpu - dispTele.cpuLoad) * lerpK;
+    dispTele.gpuCore += (targetGpu - dispTele.gpuCore) * lerpK;
+    dispTele.gpuVram += (targetVram - dispTele.gpuVram) * lerpK;
+    dispTele.ramPct  += (tele.ram.pct - dispTele.ramPct) * lerpK;
+    dispTele.netDn   += (tele.net.downKBs - dispTele.netDn) * lerpK;
+    dispTele.netUp   += (tele.net.upKBs - dispTele.netUp) * lerpK;
+
+    // Thermal & Load Stress Calculation (0 = calm, 1 = heavy load/hot GPU, manual Rage slider, or Test Preview)
+    const autoStress = cfg.thermalAlert
+      ? Math.max(
+          smoothstep(68, 95, tele.cpu.load),
+          smoothstep(70, 96, tele.gpu.core),
+          smoothstep(68, 84, tele.gpu.temp || 35)
+        )
+      : 0.0;
+    const rawStress = cfg.testStress ? 1.0 : Math.max(autoStress, rageSlider);
+    loadStress += (rawStress - loadStress) * Math.min(1, dt * (isDraggingRage ? 8.5 : 2.6));
+
+    // Smooth phase-accumulated background clock (accelerates into churning vortex under load without phase jumps!)
+    bgTime += dt * (1.0 + loadStress * 3.8);
+
+    // Involuntary Eyelid Spasms & Asymmetric Nervous Twitching under stress
+    if (loadStress > 0.08) {
+      if (twitchT < 0 && t > nextTwitch) {
+        twitchT = 0.0;
+        twitchAmp = (0.16 + Math.random() * 0.24) * loadStress;
+        twitchDir = Math.random() > 0.5 ? 1.0 : -1.0;
+        nextTwitch = t + Math.max(0.32, (1.45 - loadStress * 0.95) * (0.55 + Math.random() * 0.9));
+        if (loadStress > 0.50 && Math.random() > 0.45 && glitchPulse < 0.25) {
+          glitchPulse = Math.max(glitchPulse, 0.22 + loadStress * 0.30);
+        }
+      }
+      if (twitchT >= 0) {
+        const twDur = 0.22;
+        twitchT += dt;
+        if (twitchT < twDur) {
+          const u = twitchT / twDur;
+          // Sharp double-spasm flutter
+          const wave = Math.sin(u * Math.PI * 3.0) * (1.0 - u * 0.6);
+          lidTwitchVal = wave * twitchAmp;
+          lidSkewVal = Math.sin(u * Math.PI * 2.0) * twitchDir * twitchAmp * 0.48;
+        } else {
+          twitchT = -1.0;
+          lidTwitchVal = 0.0;
+          lidSkewVal = 0.0;
+        }
+      }
+    } else {
+      twitchT = -1.0;
+      lidTwitchVal *= 0.80;
+      lidSkewVal *= 0.80;
+    }
+
+    // Eye Physics
+    let mx = targetMX, my = targetMY;
+    if (t - lastMoveTime > 6.0) {
+      mx = Math.sin(t * 0.45) * 0.46 + Math.cos(t * 0.95) * 0.14;
+      my = Math.cos(t * 0.36) * 0.28;
+    }
+
+    if (cfg.autoBlink && t > nextBlink && blinkT < 0) {
+      blinkT = 0.0;
+      const jitter = (Math.sin(t * 1.9) * 0.5 + 0.5) * (cfg.blinkInterval * 0.45);
+      nextBlink = t + cfg.blinkInterval + jitter;
+    }
+    let manualBlink = 0.0;
+    if (blinkT >= 0) {
+      const blinkDur = 0.25 / Math.max(0.15, cfg.blinkSpeed);
+      blinkT += dt;
+      if (blinkT < blinkDur) {
+        const u = blinkT / blinkDur;
+        if (u < 0.34) manualBlink = Math.sin((u / 0.34) * Math.PI * 0.5);
+        else if (u < 0.44) manualBlink = 1.0;
+        else manualBlink = Math.sin((1.0 - (u - 0.44) / 0.56) * Math.PI * 0.5);
+      } else {
+        blinkT = -1.0;
+      }
+    }
+
+    clickPulse = Math.max(0, clickPulse - dt * 2.2);
+    glitchPulse = Math.max(0, glitchPulse - dt * 3.5);
+
+    const nervousX = loadStress > 0.1 ? (Math.sin(t * 37.0) * 0.028 + Math.cos(t * 61.0) * 0.018) * loadStress : 0;
+    const nervousY = loadStress > 0.1 ? (Math.cos(t * 43.0) * 0.022 + Math.sin(t * 53.0) * 0.015) * loadStress : 0;
+    const saccX = cfg.antiFlicker ? 0.0 : (0.010 * Math.sin(t * 5.3) + 0.005 * Math.cos(t * 12.1) + nervousX);
+    const saccY = cfg.antiFlicker ? 0.0 : (0.007 * Math.cos(t * 4.7) + 0.004 * Math.sin(t * 10.9) + nervousY);
+    const desYaw = Math.max(-0.62, Math.min(0.62, mx * 0.58 * cfg.mouseSens + saccX));
+    const desPitch = Math.max(-0.46, Math.min(0.46, my * 0.46 * cfg.mouseSens + saccY));
+
+    const stiff = cfg.antiFlicker ? 40.0 : 78.0;
+    const damp  = cfg.antiFlicker ? 13.5 : 14.8;
+    vyaw += ((desYaw - yaw) * stiff - vyaw * damp) * dt;
+    vpitch += ((desPitch - pitch) * stiff - vpitch * damp) * dt;
+    yaw += vyaw * dt;
+    pitch += vpitch * dt;
+
+    const distC = Math.hypot(mx, my);
+    const proximity = Math.max(0, Math.min(1, 1.0 - distC / 0.85));
+    const threat = Math.min(1.40, proximity * 0.85 + clickPulse * 0.9 + loadStress * 0.72 + (cfg.audioReactive ? audioBass * 0.42 : 0));
+
+    const desPupil = 1.12 - 0.44 * proximity - 0.22 * clickPulse - 0.14 * loadStress;
+    pupilScale += (desPupil - pupilScale) * Math.min(1.0, dt * 10.5);
+
+    const baseOpen = 0.72 - 0.14 * clickPulse - 0.06 * proximity - Math.abs(lidTwitchVal) * 0.85 + lidTwitchVal * 0.45;
+    const lidOpen = Math.max(0.0, Math.min(0.90, baseOpen * (1.0 - manualBlink)));
+
+    // Subtle whole-scene micro-tremor / camera shake when PC is under heavy load!
+    const shakeMag = (loadStress * loadStress * 3.4 + Math.abs(lidTwitchVal) * 2.8) * S * (cfg.antiFlicker ? 0.35 : 1.0);
+    const shakeX = shakeMag > 0.05 ? (Math.sin(t * 57.0) * 0.62 + Math.cos(t * 89.0) * 0.38) * shakeMag : 0;
+    const shakeY = shakeMag > 0.05 ? (Math.cos(t * 63.0) * 0.60 + Math.sin(t * 97.0) * 0.40) * shakeMag : 0;
+
+    const pulse = 0.5 + 0.5 * Math.sin(t * (2.8 + loadStress * 3.8));
+    const pScale = cfg.parallax * S;
+    const uiAlpha = 1.0 - zenMix;
+
+    // === 4K MULTI-PLANE 3D PARALLAX + STRESS TREMOR RENDER PIPELINE ===
+    ctx.fillStyle = "#000000";
+    ctx.fillRect(0, 0, W, H);
+
+    // Plane 0: Deep 4K Background Point-Cloud & Eclipse Corona
+    ctx.save();
+    ctx.translate(-parX * 8.5 * pScale + shakeX * 0.55, -parY * 5.5 * pScale + shakeY * 0.55);
+    drawAnimatedBackground(t, dt, pulse);
+    ctx.restore();
+
+    // Plane 1: Dashboard Side Panels (fades cleanly out in Zen Mode!)
+    if (uiAlpha > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = uiAlpha;
+      ctx.translate(parX * 3.8 * pScale + shakeX * 0.85, parY * 2.8 * pScale + shakeY * 0.85);
+      ctx.drawImage(panelBackdropCanvas, 0, 0);
+      drawIdentityBar(t, pulse);
+      drawMediaPanel(t, pulse);
+      drawSpectrumPanel(t, pulse);
+      drawTelemetryPanel(t, pulse);
+      drawBottomBar(t);
+      ctx.restore();
+    }
+
+    // Plane 2: Hero 3D Eye + Giant Sculpted X3LYZE Banner + Ethereal Mist (trembles strongest under load!)
+    ctx.save();
+    ctx.translate(parX * 6.8 * pScale + shakeX * 1.25, parY * 4.8 * pScale + shakeY * 1.25);
+    ctx.drawImage(eyePanelBackdropCanvas, 0, 0);
+    drawDotMist(t);
+    drawTitleBanner(t);
+    drawCrimsonEye(t, lidOpen, threat, pulse);
+    ctx.restore();
+
+    // Plane 3: Foreground Levitating Point-Cloud Hands & Glowing Clock
+    ctx.save();
+    ctx.translate(parX * 10.5 * pScale + shakeX * 1.05, parY * 7.0 * pScale + shakeY * 1.05);
+    drawAsciiHands(upperHandCells, t, true);
+    if (!cfg.handsOverlap) drawAsciiHands(lowerHandCells, t, false);
+    drawClockInHands(t);
+    if (cfg.handsOverlap) drawAsciiHands(lowerHandCells, t, false);
+    ctx.restore();
+
+    // Plane 4: Screen-Space Interactive Cursor Web, Trail & 4K Scanline Atmosphere
+    drawCursorWeb();
+    drawMouseTrail(dt);
+    drawPostAtmosphere();
+
+    scheduleNext(performance.now() - frameStart);
+  }
+
+  startLoop();
+})();
+</script>
+</body>
+</html>
