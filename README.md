@@ -4,8 +4,6 @@
 
 > **Interactive 4K HiDPI @ 60 FPS Wallpaper Engine Web Wallpaper** with high-contrast micro-dot / stipple / ASCII visuals, reactive 3D eye tracking, **Overdrive / Visual Rage mode** (pupil shatter cracks, eyelid spasms & screen tremor under high CPU/GPU load), 36-band FFT audio visualizer, and **universal real-time hardware telemetry for Windows & Linux** (zero pip dependencies!).
 
-**[Русская версия](#-русская-инструкция) · [English Guide](#-english-guide) · [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3851158880)**
-
 ---
 
 ## ✨ Key Features / Главные фичи
